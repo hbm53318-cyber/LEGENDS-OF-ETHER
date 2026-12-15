@@ -182,7 +182,21 @@ const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHero=gltf.scene;
  importedHero.scale.setScalar(.72);
- importedHero.traverse(node=>{if(node.isMesh){node.castShadow=!isMobile;node.receiveShadow=!isMobile;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=Math.min(m.roughness||.7,.58);m.metalness=Math.max(m.metalness||0,.12)}})}});
+ importedHero.traverse(node=>{if(node.isMesh){
+  node.castShadow=!isMobile;node.receiveShadow=!isMobile;
+  const name=node.name||'';
+  let color=0x27324a,roughness=.52,metalness=.18,emissive=0x000000,emissiveIntensity=0;
+  if(name==='Indigo_Cloak'){color=0x54259a;roughness=.72;metalness=.04;emissive=0x16072e;emissiveIntensity=.22}
+  else if(/Face|Neck/.test(name)){color=0xdab59a;roughness=.82;metalness=0}
+  else if(/Hair/.test(name)){color=0x171827;roughness=.42;metalness=.06}
+  else if(/ChestCrystal|StaffCrystal/.test(name)){color=0x9b70ff;roughness=.18;metalness=.24;emissive=0x6636e8;emissiveIntensity=1.15}
+  else if(/RuneStaff/.test(name)){color=0x46334f;roughness=.38;metalness=.55}
+  else if(/Chestplate|Shoulder|Arm_|Gauntlet|KneeArmor/.test(name)){color=0xb5c7dc;roughness=.3;metalness=.72}
+  else if(/Boot_/.test(name)){color=0x303a55;roughness=.46;metalness=.38}
+  else if(/Leg_/.test(name)){color=0x35425f;roughness=.48;metalness=.35}
+  else if(name==='Torso'){color=0x302347;roughness=.66;metalness=.12}
+  node.material=new T.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity,flatShading:false});
+ }});
  function createCompoundPivot(nodeNames,origin,label){
   const pivot=new T.Group();pivot.position.set(origin[0],origin[1],origin[2]);pivot.name='Animated_'+label;
   let attached=0;
@@ -206,6 +220,15 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHeroParts.leftLeg=createCompoundPivot(['Leg_-1','KneeArmor_-1','Boot_-1'],[-.38,1.48,0],'LeftLeg');
  importedHeroParts.rightLeg=createCompoundPivot(['Leg_1','KneeArmor_1','Boot_1'],[.38,1.48,0],'RightLeg');
  importedHeroParts.cape=createCompoundPivot(['Indigo_Cloak'],[0,2.82,-.42],'Cape');
+ // Small anime-style eyes and brows are separate surfaces, so the face reads clearly in close camera shots.
+ const eyeWhite=new T.MeshStandardMaterial({color:0xf5f1ed,roughness:.34});
+ const irisMat=new T.MeshStandardMaterial({color:0x5c58aa,roughness:.22,metalness:.12,emissive:0x20164d,emissiveIntensity:.18});
+ const browMat=new T.MeshStandardMaterial({color:0x211b30,roughness:.65});
+ for(const side of [-1,1]){
+  const eye=new T.Mesh(new T.SphereGeometry(.082,12,10),eyeWhite);eye.name='AnimeEyeWhite';eye.position.set(side*.17,3.57,.475);eye.scale.set(1.0,.55,.34);importedHero.add(eye);
+  const iris=new T.Mesh(new T.SphereGeometry(.045,12,10),irisMat);iris.name='AnimeIris';iris.position.set(side*.17,3.565,.503);iris.scale.set(.92,1.0,.4);importedHero.add(iris);
+  const brow=new T.Mesh(new T.BoxGeometry(.18,.025,.025),browMat);brow.position.set(side*.17,3.69,.46);brow.rotation.z=side*-.09;importedHero.add(brow);
+ }
  hero.add(importedHero);
  fallbackHero.visible=false;
  applyImportedHeroPath();
@@ -257,11 +280,15 @@ $('game').addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35){dragPo
 $('game').addEventListener('pointermove',e=>{if(dragPointer!==e.pointerId)return;cameraYaw-=(e.clientX-lastDragX)*.006;cameraPitch=T.MathUtils.clamp(cameraPitch+(e.clientY-lastDragY)*.003,-.55,.62);lastDragX=e.clientX;lastDragY=e.clientY});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('game').addEventListener(n,e=>{if(e.pointerId===dragPointer)dragPointer=null}));const pathColors={'حارس النور':0x55ddff,'وارث الظلال':0xa785ff,'رحّال العواصف':0xffc35d,'ساحر الأرواح':0x68f0b0},targets={'حارس النور':0,'وارث الظلال':3,'رحّال العواصف':1,'ساحر الأرواح':5};
 function applyImportedHeroPath(){
- if(!importedHero||!path)return;
- // Keep the signature indigo cloak purple for every destiny.
- const chest=importedHero.getObjectByName('ChestCrystal');
- if(chest&&chest.material){chest.material=chest.material.clone();chest.material.color.set(pathColors[path]||0x8b7cff);chest.material.emissive=new T.Color(pathColors[path]||0x8b7cff);chest.material.emissiveIntensity=.35}
- importedAura.color.set(pathColors[path]||0x8b7cff);
+ if(!importedHero)return;
+ // The cloak remains indigo; destiny color belongs to the chest rune and aura.
+ const cloakNode=importedHero.getObjectByName('Indigo_Cloak');
+ if(cloakNode&&cloakNode.material){cloakNode.material.color.set(0x54259a);cloakNode.material.emissive.set(0x16072e);cloakNode.material.emissiveIntensity=.22}
+ if(path){
+  const chest=importedHero.getObjectByName('ChestCrystal');
+  if(chest&&chest.material){chest.material.color.set(pathColors[path]||0x8b7cff);chest.material.emissive=new T.Color(pathColors[path]||0x8b7cff);chest.material.emissiveIntensity=.65}
+  importedAura.color.set(pathColors[path]||0x8b7cff);
+ }
 }
 function hud(){$('energyText').textContent='✦ '+Math.round(energy)+' / 100';$('energyBar').style.width=energy+'%';$('pathText').textContent=path||'لم يُختَر بعد';$('seedText').textContent='بذرة المصير: '+(seed||'—');$('questProgress').textContent='الشظايا: '+collected+' / 3 • الوجهة: '+R[target].name;$('questText').textContent=questDone?'اكتملت المهمة! مكافأة +25 طاقة':'اجمع 3 شظايا ثم اذهب إلى '+R[target].name+'.'}
 function save(){try{localStorage.setItem('ether-v2',JSON.stringify({path,seed,energy,collected,questDone,x:hero.position.x,z:hero.position.z}));}catch(e){}}
