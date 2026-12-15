@@ -222,15 +222,15 @@ func _build_city() -> void:
 	_add_road(center + Vector3(0, 0.66, 0), Vector3(240, 0.18, 14))
 	_add_road(center + Vector3(0, 0.68, 0), Vector3(174, 0.18, 10))
 	_add_road(center + Vector3(0, 0.69, 0), Vector3(10, 0.18, 174))
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		for row in range(4):
 			for column in range(4):
-				var x := side * (34.0 + float(column) * 19.0)
-				var z := side * (34.0 + float(row) * 19.0)
+				var x: float = side * (34.0 + float(column) * 19.0)
+				var z: float = side * (34.0 + float(row) * 19.0)
 				if Vector2(x, z).length() < 50.0:
 					continue
 				var height := 10.0 + float((row * 3 + column * 5) % 6) * 4.0
-				var tint := [Color(0.26, 0.34, 0.49), Color(0.39, 0.32, 0.48), Color(0.32, 0.43, 0.53)][(row + column) % 3]
+				var tint: Color = [Color(0.26, 0.34, 0.49), Color(0.39, 0.32, 0.48), Color(0.32, 0.43, 0.53)][(row + column) % 3]
 				_build_city_house(center + Vector3(x, 0, z), Vector3(11.5, height, 11.5), tint)
 	_build_market(center + Vector3(-55, 0, -10))
 	_build_fountain(center + Vector3(0, 0, 43))
@@ -254,6 +254,11 @@ func _build_city_house(at: Vector3, dimensions: Vector3, tint: Color) -> void:
 	body.add_child(collision)
 	add_child(body)
 	_add_box(at + Vector3(0, dimensions.y + 0.5, 0), Vector3(dimensions.x + 0.9, 0.55, dimensions.z + 0.9), tint.darkened(0.18))
+
+func _add_road(position: Vector3, size: Vector3) -> void:
+	var road := _add_box(position, size, Color(0.12, 0.16, 0.23))
+	road.material_override = _material(Color(0.12, 0.16, 0.23))
+	road.receive_shadow = true
 
 func _build_market(at: Vector3) -> void:
 	for i in range(5):
@@ -351,7 +356,8 @@ func _build_shards() -> void:
 			collision.shape = shape
 			area.add_child(collision)
 			var visual := MeshInstance3D.new()
-			var mesh := OctahedronMesh.new()
+			var mesh := PrismMesh.new()
+			mesh.size = Vector3(2.0, 2.5, 2.0)
 			visual.mesh = mesh
 			visual.scale = Vector3(1.0, 1.8, 1.0)
 			visual.material_override = _material(Color(0.30,0.89,1.0), true)
