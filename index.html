@@ -176,7 +176,7 @@ const fallbackHero=new T.Group();
 while(hero.children.length) fallbackHero.add(hero.children[0]);
 hero.add(fallbackHero);
 const importedHeroParts={};
-let importedHero=null;
+let importedHero=null,heroMixer=null,heroClipActions={},heroCurrentAction=null;
 const importedFoliage=[];
 const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/ether_hero.glb',gltf=>{
@@ -213,21 +213,24 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
   if(!attached)return null;
   importedHero.add(pivot);return pivot;
  }
- // Each limb is one assembly: shoulder, upper arm and gauntlet turn together.
- importedHeroParts.leftArm=createCompoundPivot(['Shoulder_-1','Arm_-1','Gauntlet_-1'],[-.82,2.58,0],'LeftArm');
- importedHeroParts.rightArm=createCompoundPivot(['Shoulder_1','Arm_1','Gauntlet_1'],[.82,2.58,0],'RightArm');
- // Knee armour and boots follow the leg instead of floating as separate pieces.
- importedHeroParts.leftLeg=createCompoundPivot(['Leg_-1','KneeArmor_-1','Boot_-1'],[-.38,1.48,0],'LeftLeg');
- importedHeroParts.rightLeg=createCompoundPivot(['Leg_1','KneeArmor_1','Boot_1'],[.38,1.48,0],'RightLeg');
- importedHeroParts.cape=createCompoundPivot(['Indigo_Cloak'],[0,2.82,-.42],'Cape');
- // Small anime-style eyes and brows are separate surfaces, so the face reads clearly in close camera shots.
- const eyeWhite=new T.MeshStandardMaterial({color:0xf5f1ed,roughness:.34});
- const irisMat=new T.MeshStandardMaterial({color:0x5c58aa,roughness:.22,metalness:.12,emissive:0x20164d,emissiveIntensity:.18});
- const browMat=new T.MeshStandardMaterial({color:0x211b30,roughness:.65});
- for(const side of [-1,1]){
-  const eye=new T.Mesh(new T.SphereGeometry(.082,12,10),eyeWhite);eye.name='AnimeEyeWhite';eye.position.set(side*.17,3.57,.475);eye.scale.set(1.0,.55,.34);importedHero.add(eye);
-  const iris=new T.Mesh(new T.SphereGeometry(.045,12,10),irisMat);iris.name='AnimeIris';iris.position.set(side*.17,3.565,.503);iris.scale.set(.92,1.0,.4);importedHero.add(iris);
-  const brow=new T.Mesh(new T.BoxGeometry(.18,.025,.025),browMat);brow.position.set(side*.17,3.69,.46);brow.rotation.z=side*-.09;importedHero.add(brow);
+ heroMixer=new T.AnimationMixer(importedHero);
+ const clips=gltf.animations||[];
+ for(const clip of clips)heroClipActions[clip.name.toLowerCase()]=heroMixer.clipAction(clip);
+ if(!clips.length){
+  // Legacy split-mesh model fallback. Skinned GLB models must keep their skeleton intact.
+  importedHeroParts.leftArm=createCompoundPivot(['Shoulder_-1','Arm_-1','Gauntlet_-1'],[-.82,2.58,0],'LeftArm');
+  importedHeroParts.rightArm=createCompoundPivot(['Shoulder_1','Arm_1','Gauntlet_1'],[.82,2.58,0],'RightArm');
+  importedHeroParts.leftLeg=createCompoundPivot(['Leg_-1','KneeArmor_-1','Boot_-1'],[-.38,1.48,0],'LeftLeg');
+  importedHeroParts.rightLeg=createCompoundPivot(['Leg_1','KneeArmor_1','Boot_1'],[.38,1.48,0],'RightLeg');
+  importedHeroParts.cape=createCompoundPivot(['Indigo_Cloak'],[0,2.82,-.42],'Cape');
+  const eyeWhite=new T.MeshStandardMaterial({color:0xf5f1ed,roughness:.34});
+  const irisMat=new T.MeshStandardMaterial({color:0x5c58aa,roughness:.22,metalness:.12,emissive:0x20164d,emissiveIntensity:.18});
+  const browMat=new T.MeshStandardMaterial({color:0x211b30,roughness:.65});
+  for(const side of [-1,1]){
+   const eye=new T.Mesh(new T.SphereGeometry(.082,12,10),eyeWhite);eye.name='AnimeEyeWhite';eye.position.set(side*.17,3.57,.475);eye.scale.set(1.0,.55,.34);importedHero.add(eye);
+   const iris=new T.Mesh(new T.SphereGeometry(.045,12,10),irisMat);iris.name='AnimeIris';iris.position.set(side*.17,3.565,.503);iris.scale.set(.92,1.0,.4);importedHero.add(iris);
+   const brow=new T.Mesh(new T.BoxGeometry(.18,.025,.025),browMat);brow.position.set(side*.17,3.69,.46);brow.rotation.z=side*-.09;importedHero.add(brow);
+  }
  }
  hero.add(importedHero);
  fallbackHero.visible=false;
@@ -279,6 +282,21 @@ $('sprintButton').addEventListener('pointerdown',e=>{e.preventDefault();sprintOn
 $('game').addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35){dragPointer=e.pointerId;lastDragX=e.clientX;lastDragY=e.clientY;$('game').setPointerCapture(e.pointerId)}});
 $('game').addEventListener('pointermove',e=>{if(dragPointer!==e.pointerId)return;cameraYaw-=(e.clientX-lastDragX)*.006;cameraPitch=T.MathUtils.clamp(cameraPitch+(e.clientY-lastDragY)*.003,-.55,.62);lastDragX=e.clientX;lastDragY=e.clientY});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('game').addEventListener(n,e=>{if(e.pointerId===dragPointer)dragPointer=null}));const pathColors={'حارس النور':0x55ddff,'وارث الظلال':0xa785ff,'رحّال العواصف':0xffc35d,'ساحر الأرواح':0x68f0b0},targets={'حارس النور':0,'وارث الظلال':3,'رحّال العواصف':1,'ساحر الأرواح':5};
+function playImportedHeroAnimation(mode){
+ if(!heroMixer||!Object.keys(heroClipActions).length)return;
+ const names=Object.keys(heroClipActions);
+ const tests={idle:/idle|stand|breath/,walk:/walk/,run:/run|sprint/,jump:/jump|fall/,cast:/cast|attack|magic/};
+ let key=names.find(name=>tests[mode]&&tests[mode].test(name));
+ if(!key&&mode==='run')key=names.find(name=>tests.walk.test(name));
+ if(!key&&(mode==='jump'||mode==='cast'))key=names.find(name=>tests.idle.test(name));
+ if(!key&&mode==='idle')key=names[0];
+ if(!key)return;
+ const next=heroClipActions[key];
+ if(heroCurrentAction===next)return;
+ if(heroCurrentAction)heroCurrentAction.fadeOut(.18);
+ next.reset().fadeIn(.18).play();
+ heroCurrentAction=next;
+}
 function applyImportedHeroPath(){
  if(!importedHero)return;
  // The cloak remains indigo; destiny color belongs to the chest rune and aura.
@@ -339,6 +357,7 @@ if(gait>.04){
  if(importedHeroParts.cape){importedHeroParts.cape.rotation.x=Math.sin(t*1.5)*.025-windStrength*.10;importedHeroParts.cape.rotation.z=windX*.045}
 }
 if(!grounded){verticalVelocity-=23*dt;hero.position.y+=verticalVelocity*dt;if(hero.position.y<=0){hero.position.y=0;verticalVelocity=0;grounded=true}}else hero.position.y=Math.sin(t*2.2)*.025;
+if(heroMixer){const mode=!grounded?'jump':currentSpeed>23?'run':currentSpeed>.35?'walk':'idle';playImportedHeroAnimation(mode);heroMixer.update(dt)}
 if(rideOn){ride.position.set(hero.position.x,Math.sin(t*4)*.13,hero.position.z);ride.rotation.y=hero.rotation.y;rideWheels.forEach(w=>w.rotateX(currentSpeed*dt*.22))}
 clouds.forEach(c=>{c.position.x+=windX*windStrength*dt*1.8;c.position.z+=windZ*windStrength*dt*1.8;if(c.position.x>680)c.position.x=-680;if(c.position.x< -680)c.position.x=680;if(c.position.z>570)c.position.z=-570;if(c.position.z< -570)c.position.z=570});
 importedFoliage.forEach(({node,base,phase})=>{node.rotation.z=base+Math.sin(t*.72+phase)*.025+windX*.018*windStrength});
