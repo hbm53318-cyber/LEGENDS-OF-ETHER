@@ -38,7 +38,7 @@ const { chromium } = require("playwright");
         } : null
       }));
       throw new Error("Hero/world asset startup failed: "+JSON.stringify(state)+
-        " | console="+consoleErrors.join(" || ")+" | requests="+failedRequests.join(" || "));
+        " | pageErrors="+errors.join(" || ")+" | console="+consoleErrors.join(" || ")+" | requests="+failedRequests.join(" || "));
     }
 
     await page.locator('[data-path="حارس النور"]').click();
