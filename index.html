@@ -66,7 +66,24 @@ const renderer=new T.WebGLRenderer({canvas:$('game'),antialias:!isMobile,powerPr
 scene.add(new T.HemisphereLight(0xd9edff,0x465442,isMobile?1.6:2.05));const sun=new T.DirectionalLight(0xffe9c8,isMobile?2.35:3.15);sun.position.set(-180,280,120);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-470;sun.shadow.camera.right=470;sun.shadow.camera.top=470;sun.shadow.camera.bottom=-470;sun.shadow.bias=-.00018;scene.add(sun);
 const fill=new T.PointLight(0x4c9dff,isMobile?18:65,isMobile?280:500);fill.position.set(20,95,20);scene.add(fill);
 const mat=(c,r=.8,m=.05,e=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:c,emissiveIntensity:e});
-const waterMat=new T.MeshStandardMaterial({color:0x17618a,roughness:.2,metalness:.42,transparent:true,opacity:.97,emissive:0x07304c,emissiveIntensity:.32});waterMat.onBeforeCompile=sh=>{sh.uniforms.uEtherTime={value:0};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uEtherTime;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z += sin(position.x*.018+uEtherTime*.8)*.22 + cos(position.y*.024-uEtherTime*.65)*.15;');waterMat.userData.shader=sh;};const water=new T.Mesh(new T.PlaneGeometry(1600,1250),waterMat);water.rotation.x=-Math.PI/2;water.position.y=-5;scene.add(water);
+const waterMat=new T.MeshStandardMaterial({color:0x17618a,roughness:.16,metalness:.16,transparent:false,emissive:0x05283f,emissiveIntensity:.18});
+waterMat.onBeforeCompile=sh=>{
+ sh.uniforms.uEtherTime={value:0};
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uEtherTime;');
+ sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ float waveA=sin(position.x*.024+uEtherTime*1.05)*.62;
+ float waveB=cos(position.y*.031-uEtherTime*.82)*.38;
+ float waveC=sin((position.x+position.y)*.047+uEtherTime*1.42)*.18;
+ transformed.z += waveA+waveB+waveC;`);
+ sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+ float slopeX=.62*.024*cos(position.x*.024+uEtherTime*1.05)+.18*.047*cos((position.x+position.y)*.047+uEtherTime*1.42);
+ float slopeY=-.38*.031*sin(position.y*.031-uEtherTime*.82)+.18*.047*cos((position.x+position.y)*.047+uEtherTime*1.42);
+ objectNormal=normalize(vec3(-slopeX,-slopeY,1.0));`);
+ waterMat.userData.shader=sh;
+};
+const waterSegments=isMobile?76:150;
+const waterGeometry=new T.PlaneGeometry(1600,1250,waterSegments,Math.round(waterSegments*.78));
+const water=new T.Mesh(waterGeometry,waterMat);water.rotation.x=-Math.PI/2;water.position.y=-5;scene.add(water);
 const waveGeo=new T.BufferGeometry(),wavePts=[];for(let i=0;i<950;i++)wavePts.push((Math.random()-.5)*1500,-3+Math.random()*1.2,(Math.random()-.5)*1150);waveGeo.setAttribute('position',new T.Float32BufferAttribute(wavePts,3));const waves=new T.Points(waveGeo,new T.PointsMaterial({color:0x69cde8,size:1.15,transparent:true,opacity:.4}));scene.add(waves);
 const R=[
 {id:0,name:'مملكة النور',x:-250,z:-175,rx:155,rz:128,p:[0x568d65,0x91a56a,0xc4b17d],story:'أبراج ذهبية تحرس طريق شجرة الأثير.'},
@@ -116,7 +133,7 @@ r=R[6];const plaza=new T.Mesh(new T.CylinderGeometry(88,94,3,64),mat(0x58678f,.6
 const skyObjects=[];
 const cloudMat=new T.MeshStandardMaterial({color:0xf1f6ff,roughness:1,transparent:true,opacity:.48,depthWrite:false});
 const cloudCount=isMobile?7:18;
-for(let i=0;i<cloudCount;i++){const cloud=new T.Group(),x=(Math.sin(i*8.17)*.5+.5)*1250-625,z=(Math.cos(i*4.31)*.5+.5)*1000-500,y=78+(i%5)*10;for(let k=0;k<(isMobile?3:4);k++){const puff=new T.Mesh(new T.SphereGeometry(9+(k%2)*4,isMobile?7:10,isMobile?5:8),cloudMat);puff.position.set((k-1.5)*8,(k%2)*3,Math.sin(k)*4);puff.scale.y=.48;cloud.add(puff)}cloud.position.set(x,y,z);scene.add(cloud);skyObjects.push(cloud)}
+for(let i=0;i<cloudCount;i++){const cloud=new T.Group(),x=(Math.sin(i*8.17)*.5+.5)*1250-625,z=(Math.cos(i*4.31)*.5+.5)*1000-500,y=78+(i%5)*10;for(let k=0;k<(isMobile?3:4);k++){const puff=new T.Mesh(new T.SphereGeometry(9+(k%2)*4,isMobile?7:10,isMobile?5:8),cloudMat);puff.position.set((k-1.5)*8,(k%2)*3,Math.sin(k)*4);puff.scale.y=.48;cloud.add(puff)}cloud.position.set(x,y,z);scene.add(cloud);skyObjects.push(cloud);clouds.push(cloud)}
 for(let i=0;i<(isMobile?8:18);i++){const x=Math.sin(i*7.2)*560,z=Math.cos(i*3.1)*520,h=28+(i%6)*17,sp=new T.Mesh(new T.ConeGeometry(8+(i%3)*3,h,isMobile?5:6),mat(i%2?0x6a83a4:0x8b9db6,.88,.1));sp.position.set(x,h*.5-2,z);scene.add(sp);skyObjects.push(sp)}
 const routes=[[-250,-175,0,-300],[-250,-175,-325,110],[0,-300,315,-70],[0,0,65,315],[0,0,325,260]];routes.forEach(q=>{for(let t=.12;t<.92;t+=.105){const s=new T.Mesh(new T.CylinderGeometry(2.5,2.5,1,8),mat(0x70849a,.8,.2,.12));s.position.set(q[0]+(q[2]-q[0])*t,.3+Math.sin(t*Math.PI)*.8,q[1]+(q[3]-q[1])*t);scene.add(s);}});
 const npcGeometry={body:new T.CapsuleGeometry(.40,.92,3,7),head:new T.SphereGeometry(.27,9,7),hair:new T.SphereGeometry(.30,8,6),arm:new T.CapsuleGeometry(.105,.48,3,6),leg:new T.CapsuleGeometry(.13,.48,3,6),shoulder:new T.SphereGeometry(.15,8,6)};
@@ -165,17 +182,29 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHero=gltf.scene;
  importedHero.scale.setScalar(.72);
  importedHero.traverse(node=>{if(node.isMesh){node.castShadow=!isMobile;node.receiveShadow=!isMobile;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=Math.min(m.roughness||.7,.58);m.metalness=Math.max(m.metalness||0,.12)}})}});
- function createPivot(nodeName,origin){
-  const mesh=importedHero.getObjectByName(nodeName);
-  if(!mesh||!mesh.isMesh)return null;
-  const pivot=new T.Group();pivot.position.set(origin[0],origin[1],origin[2]);pivot.name='Animated_'+nodeName;
-  mesh.parent.remove(mesh);mesh.geometry=mesh.geometry.clone();mesh.geometry.translate(-origin[0],-origin[1],-origin[2]);mesh.position.set(0,0,0);mesh.rotation.set(0,0,0);mesh.scale.set(1,1,1);pivot.add(mesh);importedHero.add(pivot);return pivot;
+ function createCompoundPivot(nodeNames,origin,label){
+  const pivot=new T.Group();pivot.position.set(origin[0],origin[1],origin[2]);pivot.name='Animated_'+label;
+  let attached=0;
+  for(const nodeName of nodeNames){
+   const mesh=importedHero.getObjectByName(nodeName);
+   if(!mesh||!mesh.isMesh)continue;
+   const parent=mesh.parent;
+   parent.remove(mesh);
+   mesh.geometry=mesh.geometry.clone();
+   mesh.geometry.translate(-origin[0],-origin[1],-origin[2]);
+   mesh.position.set(0,0,0);mesh.rotation.set(0,0,0);mesh.scale.set(1,1,1);
+   pivot.add(mesh);attached++;
+  }
+  if(!attached)return null;
+  importedHero.add(pivot);return pivot;
  }
- importedHeroParts.leftArm=createPivot('Arm_-1',[-.96,1.58,.04]);
- importedHeroParts.rightArm=createPivot('Arm_1',[.96,1.58,.04]);
- importedHeroParts.leftLeg=createPivot('Leg_-1',[-.38,.95,0]);
- importedHeroParts.rightLeg=createPivot('Leg_1',[.38,.95,0]);
- importedHeroParts.cape=createPivot('Indigo_Cloak',[0,2.55,-1.65]);
+ // Each limb is one assembly: shoulder, upper arm and gauntlet turn together.
+ importedHeroParts.leftArm=createCompoundPivot(['Shoulder_-1','Arm_-1','Gauntlet_-1'],[-.82,2.58,0],'LeftArm');
+ importedHeroParts.rightArm=createCompoundPivot(['Shoulder_1','Arm_1','Gauntlet_1'],[.82,2.58,0],'RightArm');
+ // Knee armour and boots follow the leg instead of floating as separate pieces.
+ importedHeroParts.leftLeg=createCompoundPivot(['Leg_-1','KneeArmor_-1','Boot_-1'],[-.38,1.48,0],'LeftLeg');
+ importedHeroParts.rightLeg=createCompoundPivot(['Leg_1','KneeArmor_1','Boot_1'],[.38,1.48,0],'RightLeg');
+ importedHeroParts.cape=createCompoundPivot(['Indigo_Cloak'],[0,2.82,-.42],'Cape');
  hero.add(importedHero);
  fallbackHero.visible=false;
  applyImportedHeroPath();
@@ -194,6 +223,10 @@ gltfLoader.load('assets/ether_world.glb',gltf=>{
  importedWorld=gltf.scene;
  importedWorld.traverse(node=>{if(node.isMesh){node.castShadow=!isMobile;node.receiveShadow=!isMobile;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=Math.max(.45,m.roughness||.7);m.metalness=Math.min(.5,m.metalness||0)}})}});
  const importedOcean=importedWorld.getObjectByName('Abyssal_Ocean');if(importedOcean)importedOcean.visible=false;
+ // This GLB node is an oversized vertical slab that blocks the capital skyline.
+ const badPlaza=importedWorld.getObjectByName('Citadel_Plaza');if(badPlaza)badPlaza.visible=false;
+ const movingFoliage=[];
+ importedWorld.traverse(node=>{if(node.isMesh&&(/WorldTree_Canopy|SpiritCrown|FloatingIsle/.test(node.name||''))){movingFoliage.push({node,base:node.rotation.z,phase:movingFoliage.length*.71})}});
  scene.add(importedWorld);fallbackWorld.visible=false;window.__ETHER_WORLD_LOADED=true;
 },undefined,error=>{console.warn('World GLB unavailable; using procedural environment.',error);window.__ETHER_WORLD_LOADED=false;});
 function marketStall(x,z,roofColor){
@@ -208,7 +241,7 @@ cyl(0,0,42,7.2,.75,0x7c91a6,32);cyl(0,.75,42,2.2,2.5,0x7f9bb2,20);ball(0,2.35,42
 const cityLamps=[];
 for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=Math.cos(a)*88,z=Math.sin(a)*88;cyl(x,0,z,.18,7.2,0x303b51,10);const lantern=ball(x,7.55,z,.58,0x89ddff);lantern.material.emissive.set(0x3c9ed4);lantern.material.emissiveIntensity=1.0;if(i%(isMobile?9:3)===0){const light=new T.PointLight(0x63bff2,isMobile?2.5:6,isMobile?12:20);light.position.set(x,7,z);scene.add(light)}cityLamps.push(lantern)}
 for(let i=0;i<22;i++){const a=i*2.399,r=68+(i%3)*7,x=Math.cos(a)*r,z=Math.sin(a)*r;cyl(x,0,z,.32,2.6,0x60452f,8);const crown=ball(x,3.6,z,2.25,[0x2f704e,0x3d8558,0x548b59][i%3]);crown.scale.set(1,1.15,1)}
-let energy=100,path='',seed='',collected=0,questDone=false,rideOn=false,spellFx=null,keys={},touch={},started=false,target=0,cameraYaw=0,cameraPitch=.12,dragPointer=null,lastDragX=0,lastDragY=0,stickPointer=null,stickAxis={x:0,y:0},sprintOn=false,verticalVelocity=0,grounded=true,lastFrameTime=0,currentSpeed=0,lastMoveX=0,lastMoveZ=-1;const clock=new T.Clock();
+let energy=100,path='',seed='',collected=0,questDone=false,rideOn=false,spellFx=null,keys={},touch={},started=false,target=0,cameraYaw=0,cameraPitch=.12,dragPointer=null,lastDragX=0,lastDragY=0,stickPointer=null,stickAxis={x:0,y:0},sprintOn=false,verticalVelocity=0,grounded=true,lastFrameTime=0,currentSpeed=0,lastMoveX=0,lastMoveZ=-1,playerInWater=false,windX=.6,windZ=.2,windStrength=0,clouds=[];const clock=new T.Clock();
 const stick=$('joystick'),thumb=$('stickThumb');
 function moveStick(e){const rect=stick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.34,len=Math.hypot(dx,dy),scale=len>max?max/len:1,px=dx*scale,py=dy*scale;stickAxis.x=px/max;stickAxis.y=py/max;thumb.style.transform='translate('+px+'px,'+py+'px)'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
@@ -222,7 +255,13 @@ $('sprintButton').addEventListener('pointerdown',e=>{e.preventDefault();sprintOn
 $('game').addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35){dragPointer=e.pointerId;lastDragX=e.clientX;lastDragY=e.clientY;$('game').setPointerCapture(e.pointerId)}});
 $('game').addEventListener('pointermove',e=>{if(dragPointer!==e.pointerId)return;cameraYaw-=(e.clientX-lastDragX)*.006;cameraPitch=T.MathUtils.clamp(cameraPitch+(e.clientY-lastDragY)*.003,-.55,.62);lastDragX=e.clientX;lastDragY=e.clientY});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('game').addEventListener(n,e=>{if(e.pointerId===dragPointer)dragPointer=null}));const pathColors={'حارس النور':0x55ddff,'وارث الظلال':0xa785ff,'رحّال العواصف':0xffc35d,'ساحر الأرواح':0x68f0b0},targets={'حارس النور':0,'وارث الظلال':3,'رحّال العواصف':1,'ساحر الأرواح':5};
-function applyImportedHeroPath(){if(!importedHero||!path)return;const cloakNode=importedHero.getObjectByName('Indigo_Cloak');if(cloakNode&&cloakNode.material){cloakNode.material=cloakNode.material.clone();cloakNode.material.color.set(pathColors[path]||0x8b7cff);cloakNode.material.emissive=new T.Color(pathColors[path]||0x8b7cff);cloakNode.material.emissiveIntensity=.12}importedAura.color.set(pathColors[path]||0x8b7cff)}
+function applyImportedHeroPath(){
+ if(!importedHero||!path)return;
+ // Keep the signature indigo cloak purple for every destiny.
+ const chest=importedHero.getObjectByName('ChestCrystal');
+ if(chest&&chest.material){chest.material=chest.material.clone();chest.material.color.set(pathColors[path]||0x8b7cff);chest.material.emissive=new T.Color(pathColors[path]||0x8b7cff);chest.material.emissiveIntensity=.35}
+ importedAura.color.set(pathColors[path]||0x8b7cff);
+}
 function hud(){$('energyText').textContent='✦ '+Math.round(energy)+' / 100';$('energyBar').style.width=energy+'%';$('pathText').textContent=path||'لم يُختَر بعد';$('seedText').textContent='بذرة المصير: '+(seed||'—');$('questProgress').textContent='الشظايا: '+collected+' / 3 • الوجهة: '+R[target].name;$('questText').textContent=questDone?'اكتملت المهمة! مكافأة +25 طاقة':'اجمع 3 شظايا ثم اذهب إلى '+R[target].name+'.'}
 function save(){try{localStorage.setItem('ether-v2',JSON.stringify({path,seed,energy,collected,questDone,x:hero.position.x,z:hero.position.z}));}catch(e){}}
 function start(p){path=p;seed=Math.random().toString(36).slice(2,9).toUpperCase();target=targets[p];let old=null;try{old=JSON.parse(localStorage.getItem('ether-v2')||'null')}catch(e){}if(old&&old.path===p){seed=old.seed||seed;energy=old.energy??100;collected=old.collected||0;questDone=!!old.questDone;hero.position.set(old.x||0,0,old.z||0)}aura.color.set(pathColors[p]);cape.color.set(pathColors[p]);applyImportedHeroPath();started=true;$('startLayer').style.display='none';hud();save()}
@@ -235,20 +274,32 @@ addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.
 const mini=$('miniCanvas').getContext('2d');function drawMini(){mini.clearRect(0,0,180,180);mini.fillStyle='#071a30';mini.fillRect(0,0,180,180);R.forEach((r,i)=>{mini.fillStyle=['#78b88f','#c0d0e2','#64d8f5','#55a96f','#e9c080','#b7a2f3','#a5b6ff'][i];mini.beginPath();mini.ellipse(90+r.x/900*160,90+r.z/850*160,12,10,0,0,Math.PI*2);mini.fill()});mini.fillStyle='#fff';mini.shadowColor='#4ef1ff';mini.shadowBlur=12;mini.beginPath();mini.arc(90+hero.position.x/900*160,90+hero.position.z/850*160,4,0,Math.PI*2);mini.fill();mini.shadowBlur=0;}
 function mapMarker(){const x=Math.max(40,Math.min(1560,800+hero.position.x*1.1)),y=Math.max(35,Math.min(1010,525+hero.position.z*1.1));$('mapPlayerPos').textContent='موقعك التقريبي: '+R.reduce((a,b)=>Math.hypot(b.x-hero.position.x,b.z-hero.position.z)<Math.hypot(a.x-hero.position.x,a.z-hero.position.z)?b:a,R[0]).name;}
 function frame(){requestAnimationFrame(frame);const now=performance.now();if(isMobile&&now-lastFrameTime<14)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;lastFrameTime=now;let dx=stickAxis.x,dz=stickAxis.y;if(keys.up||touch.up)dz--;if(keys.down||touch.down)dz++;if(keys.left||touch.left)dx--;if(keys.right||touch.right)dx++;
+windStrength=.32+.22*Math.sin(t*.23)+.12*Math.sin(t*.71);
+const windAngle=.34+Math.sin(t*.11)*.32;
+windX=Math.cos(windAngle);windZ=Math.sin(windAngle);
+playerInWater=!R.some(r=>{const nx=(hero.position.x-r.x)/r.rx,nz=(hero.position.z-r.z)/r.rz;return nx*nx+nz*nz<.88});
 const inputMagnitude=Math.min(1,Math.hypot(dx,dz));
 if(inputMagnitude>.04){const n=Math.max(1,Math.hypot(dx,dz));dx/=n;dz/=n;lastMoveX=dx*Math.cos(cameraYaw)+dz*Math.sin(cameraYaw);lastMoveZ=-dx*Math.sin(cameraYaw)+dz*Math.cos(cameraYaw)}
-const speedTarget=inputMagnitude>.04?(rideOn?39:(sprintOn?30:19))*inputMagnitude:0;
-currentSpeed+=(speedTarget-currentSpeed)*(1-Math.exp(-(inputMagnitude>.04?8.5:10.5)*dt));
-if(currentSpeed>.05){hero.position.x=T.MathUtils.clamp(hero.position.x+lastMoveX*currentSpeed*dt,-510,510);hero.position.z=T.MathUtils.clamp(hero.position.z+lastMoveZ*currentSpeed*dt,-470,470);const faceAngle=Math.atan2(lastMoveX,lastMoveZ),angleDelta=Math.atan2(Math.sin(faceAngle-hero.rotation.y),Math.cos(faceAngle-hero.rotation.y));hero.rotation.y+=angleDelta*Math.min(1,dt*10)}
+const windHeadwind=Math.max(0,-(lastMoveX*windX+lastMoveZ*windZ));
+const surfaceResistance=playerInWater?.48:1.0;
+const airResistance=1.0-windHeadwind*.095*windStrength;
+const speedTarget=inputMagnitude>.04?(rideOn?39:(sprintOn?30:19))*inputMagnitude*surfaceResistance*airResistance:0;
+currentSpeed+=(speedTarget-currentSpeed)*(1-Math.exp(-(playerInWater?5.2:(inputMagnitude>.04?8.5:10.5))*dt));
+if(currentSpeed>.05){
+ const waterDrift=playerInWater?windStrength*.8:0;
+ hero.position.x=T.MathUtils.clamp(hero.position.x+(lastMoveX*currentSpeed+windX*waterDrift)*dt,-510,510);
+ hero.position.z=T.MathUtils.clamp(hero.position.z+(lastMoveZ*currentSpeed+windZ*waterDrift)*dt,-470,470);
+ const faceAngle=Math.atan2(lastMoveX,lastMoveZ),angleDelta=Math.atan2(Math.sin(faceAngle-hero.rotation.y),Math.cos(faceAngle-hero.rotation.y));hero.rotation.y+=angleDelta*Math.min(1,dt*10)
+}
 const gait=T.MathUtils.clamp(currentSpeed/19,0,1.45);
 if(gait>.04){
  const swing=Math.sin(t*(7+gait*4))*gait*.42;
- heroArms[0].rotation.x=swing*.72;heroArms[1].rotation.x=-swing*.72;heroLegs[0].rotation.x=-swing;heroLegs[1].rotation.x=swing;heroCape.rotation.x=-.02+Math.sin(t*3.2)*.05;heroCape.rotation.z=Math.sin(t*2.4)*.035;
+ heroArms[0].rotation.x=swing*.72;heroArms[1].rotation.x=-swing*.72;heroLegs[0].rotation.x=-swing;heroLegs[1].rotation.x=swing;heroCape.rotation.x=-.02+Math.sin(t*3.2)*.05-windStrength*.12;heroCape.rotation.z=Math.sin(t*2.4)*.035+windX*.055;
  if(importedHeroParts.leftArm)importedHeroParts.leftArm.rotation.x=swing*.28;
  if(importedHeroParts.rightArm)importedHeroParts.rightArm.rotation.x=-swing*.28;
  if(importedHeroParts.leftLeg)importedHeroParts.leftLeg.rotation.x=-swing*.24;
  if(importedHeroParts.rightLeg)importedHeroParts.rightLeg.rotation.x=swing*.24;
- if(importedHeroParts.cape)importedHeroParts.cape.rotation.x=Math.sin(t*4)*.07;
+ if(importedHeroParts.cape){importedHeroParts.cape.rotation.x=Math.sin(t*4)*.045-windStrength*.12;importedHeroParts.cape.rotation.z=windX*.055+Math.sin(t*2.4)*.025}
 }else{
  const idle=Math.sin(t*1.7)*.025;
  heroArms[0].rotation.x=idle;heroArms[1].rotation.x=-idle;heroLegs[0].rotation.x=0;heroLegs[1].rotation.x=0;
@@ -257,16 +308,18 @@ if(gait>.04){
  if(importedHeroParts.rightArm)importedHeroParts.rightArm.rotation.x=-idle;
  if(importedHeroParts.leftLeg)importedHeroParts.leftLeg.rotation.x=0;
  if(importedHeroParts.rightLeg)importedHeroParts.rightLeg.rotation.x=0;
- if(importedHeroParts.cape)importedHeroParts.cape.rotation.x=Math.sin(t*1.5)*.03;
+ if(importedHeroParts.cape){importedHeroParts.cape.rotation.x=Math.sin(t*1.5)*.025-windStrength*.10;importedHeroParts.cape.rotation.z=windX*.045}
 }
 if(!grounded){verticalVelocity-=23*dt;hero.position.y+=verticalVelocity*dt;if(hero.position.y<=0){hero.position.y=0;verticalVelocity=0;grounded=true}}else hero.position.y=Math.sin(t*2.2)*.025;
 if(rideOn){ride.position.set(hero.position.x,Math.sin(t*4)*.13,hero.position.z);ride.rotation.y=hero.rotation.y;rideWheels.forEach(w=>w.rotateX(currentSpeed*dt*.22))}
+clouds.forEach(c=>{c.position.x+=windX*windStrength*dt*1.8;c.position.z+=windZ*windStrength*dt*1.8;if(c.position.x>680)c.position.x=-680;if(c.position.x< -680)c.position.x=680;if(c.position.z>570)c.position.z=-570;if(c.position.z< -570)c.position.z=570});
+movingFoliage.forEach(({node,base,phase})=>{node.rotation.z=base+Math.sin(t*.72+phase)*.025+windX*.018*windStrength});
 shards.forEach(s=>{if(s.visible){s.rotation.y+=dt*1.4;s.position.y=2+Math.sin(t*2+s.position.x)*.35;if(s.position.distanceTo(hero.position)<3.6){s.visible=false;collected++;energy=Math.min(100,energy+3);hud();save()}}});gates.forEach(g=>g.rotation.y=Math.sin(t*.7)*.16);npcs.forEach((n,i)=>{n.rotation.y=Math.sin(t*.35+(n.userData.phase||i))*.12;n.position.y=Math.sin(t*2+(n.userData.phase||i))*.035;if(n.userData.leftArm)n.userData.leftArm.rotation.x=Math.sin(t*2.6+(n.userData.phase||i))*.17;if(n.userData.rightArm)n.userData.rightArm.rotation.x=-Math.sin(t*2.6+(n.userData.phase||i))*.17;if(n.userData.leftLeg)n.userData.leftLeg.rotation.x=Math.sin(t*2.6+(n.userData.phase||i))*.07;if(n.userData.rightLeg)n.userData.rightLeg.rotation.x=-Math.sin(t*2.6+(n.userData.phase||i))*.07});waves.rotation.y=t*.002;
 if(spellFx){spellFx.t+=dt;spellFx.m.scale.setScalar(1+spellFx.t*15);spellFx.m.material.opacity=Math.max(0,.62-spellFx.t*.45);if(spellFx.t>1.35){scene.remove(spellFx.m);spellFx=null}}
 let nearest=R[0],dist=Infinity;R.forEach(r=>{const d=Math.hypot(r.x-hero.position.x,r.z-hero.position.z);if(d<dist){dist=d;nearest=r}});$('regionText').textContent=nearest.name;$('message').textContent=dist<120?nearest.story:'اتبع الطرق القديمة بين الأقاليم السبعة.';
 if(started&&!questDone&&collected>=3&&dist<75&&nearest.id===target){questDone=true;energy=Math.min(100,energy+25);$('message').textContent='✦ اكتملت مهمتك الشخصية! +25 طاقة';hud();save()}
 const camDist=rideOn?15:11.5,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+5.5+cameraPitch*4,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+1.75,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
-window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get heroRigReady(){return !!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
+window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get windStrength(){return windStrength},get heroRigReady(){return !!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
 hero.position.set(0,0,0);frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{const old=JSON.parse(localStorage.getItem('ether-v2')||'null');if(old&&old.path)$('startNote').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للمتابعة من آخر موقع.'}catch(e){}
 })();
