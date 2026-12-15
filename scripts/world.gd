@@ -27,6 +27,9 @@ const REGION_COLORS: Array[Color] = [
 
 var _shards: Array[Area3D] = []
 var _npcs: Array[EtherNPC] = []
+var _wind_time: float = 0.0
+var _foliage_nodes: Array[MeshInstance3D] = []
+var _foliage_base_rotations: Array[Vector3] = []
 
 func _ready() -> void:
 	randomize()
@@ -35,6 +38,13 @@ func _ready() -> void:
 	if use_imported_art:
 		# The GLB already contains the ocean, islands, landmarks and city.
 		# Keep only gameplay collision here; do not draw a second copy.
+		var giant_plaza := imported_world.find_child("Citadel_Plaza", true, false) as MeshInstance3D
+		if giant_plaza:
+			giant_plaza.visible = false
+		var imported_ocean := imported_world.find_child("Abyssal_Ocean", true, false) as MeshInstance3D
+		if imported_ocean:
+			_setup_imported_ocean(imported_ocean)
+		_collect_wind_foliage(imported_world)
 		_build_region_islands(false)
 		_build_bridges(false)
 	else:
@@ -47,6 +57,78 @@ func _ready() -> void:
 	_build_npcs()
 	_build_city_traffic()
 	_build_shards()
+
+func _process(delta: float) -> void:
+	_wind_time += delta
+	var gust := 0.55 + 0.25 * sin(_wind_time * 0.31) + 0.12 * sin(_wind_time * 0.83)
+	for index in range(_foliage_nodes.size()):
+		var foliage := _foliage_nodes[index]
+		if is_instance_valid(foliage):
+			var base_rotation: Vector3 = _foliage_base_rotations[index]
+			foliage.rotation.z = base_rotation.z + sin(_wind_time * 0.72 + float(index) * 0.63) * 0.025 + gust * 0.018
+
+func _setup_imported_ocean(ocean: MeshInstance3D) -> void:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode depth_draw_opaque, cull_back;
+uniform vec4 deep_color : source_color = vec4(0.015, 0.10, 0.20, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.035, 0.38, 0.52, 1.0);
+uniform float wave_height = 0.55;
+void vertex() {
+	float phase_a = VERTEX.x * 0.024 + TIME * 1.05;
+	float phase_b = VERTEX.z * 0.031 - TIME * 0.82;
+	float phase_c = (VERTEX.x + VERTEX.z) * 0.047 + TIME * 1.42;
+	float wave_a = sin(phase_a) * 0.62;
+	float wave_b = cos(phase_b) * 0.38;
+	float wave_c = sin(phase_c) * 0.18;
+	VERTEX.y += (wave_a + wave_b + wave_c) * wave_height;
+	float slope_x = 0.62 * 0.024 * cos(phase_a) + 0.18 * 0.047 * cos(phase_c);
+	float slope_z = -0.38 * 0.031 * sin(phase_b) + 0.18 * 0.047 * cos(phase_c);
+	NORMAL = normalize(vec3(-slope_x, 1.0, -slope_z));
+}
+void fragment() {
+	float ripple = sin(UV.x * 135.0 + TIME * 1.8) * cos(UV.y * 110.0 - TIME * 1.45);
+	float crest = smoothstep(0.35, 0.9, ripple);
+	ALBEDO = mix(deep_color.rgb, shallow_color.rgb, 0.24 + crest * 0.25);
+	METALLIC = 0.18;
+	ROUGHNESS = 0.16;
+	SPECULAR = 0.85;
+	EMISSION = shallow_color.rgb * crest * 0.055;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	ocean.material_override = material
+
+func _collect_wind_foliage(root: Node) -> void:
+	_foliage_nodes.clear()
+	_foliage_base_rotations.clear()
+	for pattern in ["*Canopy*", "SpiritCrown_*"]:
+		for node in root.find_children(pattern, "MeshInstance3D", true, false):
+			var foliage := node as MeshInstance3D
+			if foliage and not _foliage_nodes.has(foliage):
+				_foliage_nodes.append(foliage)
+				_foliage_base_rotations.append(foliage.rotation)
+
+func get_surface_conditions(point: Vector3) -> Dictionary:
+	var on_land := false
+	for index in range(REGION_POSITIONS.size()):
+		var radius_x := 150.0 if index == 6 else 165.0
+		var radius_z := 145.0 if index == 6 else 138.0
+		var offset := point - REGION_POSITIONS[index]
+		var normalized_x := offset.x / radius_x
+		var normalized_z := offset.z / radius_z
+		if normalized_x * normalized_x + normalized_z * normalized_z < 0.94:
+			on_land = true
+			break
+	var wind_angle := 0.34 + sin(_wind_time * 0.11) * 0.32
+	var strength := 0.55 + 0.25 * sin(_wind_time * 0.31) + 0.12 * sin(_wind_time * 0.83)
+	return {
+		"in_water": not on_land,
+		"wind": Vector3(cos(wind_angle), 0.0, sin(wind_angle)),
+		"wind_strength": strength
+	}
 
 func _build_ocean() -> void:
 	var ocean := MeshInstance3D.new()
