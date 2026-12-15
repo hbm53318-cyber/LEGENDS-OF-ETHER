@@ -27,6 +27,8 @@ var _walk_clock: float = 0.0
 var _wheel_meshes: Array[MeshInstance3D] = []
 var _body_material: StandardMaterial3D
 var _animation_player: AnimationPlayer
+var _in_water: bool = false
+var _cast_animation_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -61,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	var world := get_node_or_null("../World") as EtherWorld
 	var surface: Dictionary = world.get_surface_conditions(global_position) if world else {}
 	var in_water := bool(surface.get("in_water", false))
+	_in_water = in_water
 	var wind: Vector3 = surface.get("wind", Vector3.ZERO)
 	var wind_strength := float(surface.get("wind_strength", 0.0))
 	var water_drag := 0.48 if in_water else 1.0
@@ -82,6 +85,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = maxf(velocity.y, -2.4)
 
 	move_and_slide()
+	_cast_animation_timer = maxf(0.0, _cast_animation_timer - delta)
 	_animate_character(delta, moving)
 	_update_vehicle(delta, moving)
 
@@ -209,6 +213,8 @@ func _play_imported_animation(mode: String) -> void:
 		"walk": terms = ["walk"]
 		"run": terms = ["run", "sprint"]
 		"jump": terms = ["jump", "fall"]
+		"swim": terms = ["swim", "float", "tread", "paddle"]
+		"cast": terms = ["cast", "attack", "magic"]
 	var chosen := ""
 	for clip: StringName in clips:
 		var lowered := String(clip).to_lower()
@@ -220,7 +226,7 @@ func _play_imported_animation(mode: String) -> void:
 			break
 	if chosen.is_empty() and mode == "run":
 		return _play_imported_animation("walk")
-	if chosen.is_empty() and mode == "jump":
+	if chosen.is_empty() and (mode == "jump" or mode == "swim" or mode == "cast"):
 		return _play_imported_animation("idle")
 	if chosen.is_empty() and mode == "idle" and not clips.is_empty():
 		chosen = String(clips[0])
@@ -232,7 +238,7 @@ func _animate_character(delta: float, moving: bool) -> void:
 		return
 	if _animation_player and not _animation_player.get_animation_list().is_empty():
 		var imported_speed := Vector2(velocity.x, velocity.z).length()
-		var mode := "jump" if not is_on_floor() else ("run" if imported_speed > run_speed * 0.9 else ("walk" if moving else "idle"))
+		var mode := "cast" if _cast_animation_timer > 0.0 else ("jump" if not is_on_floor() else ("swim" if _in_water else ("run" if imported_speed > run_speed * 0.9 else ("walk" if moving else "idle"))))
 		_play_imported_animation(mode)
 		return
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
@@ -253,6 +259,8 @@ func _animate_character(delta: float, moving: bool) -> void:
 	_cape.rotation.x = -0.10 - gait_speed * 0.11
 
 func cast_ether_pulse() -> void:
+	_cast_animation_timer = 0.72
+	_play_imported_animation("cast")
 	var pulse := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.55
