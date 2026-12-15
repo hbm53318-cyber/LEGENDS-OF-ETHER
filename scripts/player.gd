@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 
 	var input_axis := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var local_direction := Vector3(input_axis.x, 0.0, input_axis.y)
-	var direction := local_direction.rotated(Vector3.UP, _look_yaw).normalized()
+	var direction := local_direction.rotated(Vector3.UP, _camera_pivot.global_rotation.y).normalized()
 
 	var target_speed := mounted_speed if is_mounted else walk_speed
 	if direction.length_squared() > 0.001:
@@ -71,7 +71,7 @@ func cast_ether_pulse() -> void:
 	add_child(pulse)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(pulse, "scale", Vector3.ONE * 8.0, 0.72)
-	tween.tween_property(material, "albedo_color:a", 0.0, 0.72)
+	tween.tween_property(material, "albedo_color", Color(0.30, 0.88, 1.0, 0.0), 0.72)
 	tween.chain().tween_callback(pulse.queue_free)
 
 func toggle_mount() -> bool:
