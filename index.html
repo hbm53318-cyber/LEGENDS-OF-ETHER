@@ -62,8 +62,8 @@ if(!window.THREE){$('startNote').textContent='تعذر تحميل محرك ال�
 const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0x8caac8);scene.fog=new T.FogExp2(0x91abc5,.00043);
 const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1800);
 const isMobile=matchMedia('(pointer: coarse)').matches||innerWidth<760;
-const renderer=new T.WebGLRenderer({canvas:$('game'),antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.0:1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-scene.add(new T.HemisphereLight(0xd9edff,0x465442,isMobile?1.6:2.05));const sun=new T.DirectionalLight(0xffe9c8,isMobile?2.35:3.15);sun.position.set(-180,280,120);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-470;sun.shadow.camera.right=470;sun.shadow.camera.top=470;sun.shadow.camera.bottom=-470;sun.shadow.bias=-.00018;scene.add(sun);
+const renderer=new T.WebGLRenderer({canvas:$('game'),antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.0:1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+scene.add(new T.HemisphereLight(0xd9edff,0x465442,isMobile?1.6:2.05));const sun=new T.DirectionalLight(0xffe9c8,isMobile?2.35:3.15);sun.position.set(-180,280,120);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-470;sun.shadow.camera.right=470;sun.shadow.camera.top=470;sun.shadow.camera.bottom=-470;sun.shadow.bias=-.00018;scene.add(sun);
 const fill=new T.PointLight(0x4c9dff,isMobile?18:65,isMobile?280:500);fill.position.set(20,95,20);scene.add(fill);
 const mat=(c,r=.8,m=.05,e=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:c,emissiveIntensity:e});
 const waterMat=new T.MeshStandardMaterial({color:0x17618a,roughness:.16,metalness:.16,transparent:false,emissive:0x05283f,emissiveIntensity:.18});
@@ -117,7 +117,7 @@ function cone(x,y,z,r,h,color,n=8){const m=new T.Mesh(new T.ConeGeometry(r,h,n),
 function cyl(x,y,z,r,h,color,n=12){const m=new T.Mesh(new T.CylinderGeometry(r*.82,r,h,n),mat(color,.72,.12));m.position.set(x,y+h/2,z);m.castShadow=true;scene.add(m);return m;}
 function ball(x,y,z,r,color){const m=new T.Mesh(new T.IcosahedronGeometry(r,1),mat(color,.72,.06,.06));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;}
 function building(x,z,w,h,d,base,roof){
- box(x,0,z,w,h,d,base);const roofObj=cone(x,h+.02,z,Math.max(w,d)*.68,Math.max(3,h*.27),roof,6);roofObj.rotation.y=Math.PI/6;
+ box(x,0,z,w,h,d,base);registerObstacleBox(new T.Box3(new T.Vector3(x-w*.52,-.5,z-d*.52),new T.Vector3(x+w*.52,h+.6,z+d*.52)));const roofObj=cone(x,h+.02,z,Math.max(w,d)*.68,Math.max(3,h*.27),roof,6);roofObj.rotation.y=Math.PI/6;
  box(x,h*.42,z+d*.505,w*.7,h*.09,.24,0x6b4939);
  for(let y=3.2;y<h-1;y+=4.8){for(const side of [-1,1]){const win=box(x+side*w*.25,y,z+d/2+.10,w*.17,1.5,.18,0x3d5069);win.material=mat(0xffd99a,.3,.28,.95);box(x+side*w*.25,y+.92,z+d/2+.13,w*.22,.16,.25,0x8a755b)}box(x,h*.55,z+d*.57,w*.82,.18,.75,0x81715f)}
  for(const side of [-1,1]){box(x+side*w*.52,h*.5,z,w*.08,h*1.02,.22,0xc6b18a);box(x,h*.5,z+side*d*.52,w*.08,h*1.02,.22,0xc6b18a)}
@@ -126,7 +126,7 @@ function building(x,z,w,h,d,base,roof){
 let r=R[0];building(r.x,r.z,35,30,30,0x9c8a62,0xe6ce8e);for(let k=0;k<4;k++){const a=k*Math.PI/2;building(r.x+Math.cos(a)*38,r.z+Math.sin(a)*38,13,45,13,0x867a5f,0xf0dba1);}
 r=R[1];for(let i=0;i<15;i++){const a=i*2.399,x=r.x+Math.cos(a)*(30+(i%4)*25),z=r.z+Math.sin(a)*(24+(i%5)*19),h=35+(i%5)*14;cone(x,3,z,17+(i%3)*4,h,0x586e86,7);cone(x,h-5,z,7+(i%3)*2,13,0xd5e3ed,7);}
 r=R[2];for(let i=0;i<18;i++){const a=i*2.4,x=r.x+Math.cos(a)*(35+(i%3)*13),z=r.z+Math.sin(a)*(32+(i%4)*11),h=18+(i%6)*8;const m=new T.Mesh(new T.OctahedronGeometry(6+(i%3)*2),new T.MeshStandardMaterial({color:i%2?0x48cfee:0x8beaff,roughness:.2,metalness:.2,emissive:0x1a91cf,emissiveIntensity:.7,transparent:true,opacity:.92}));m.position.set(x,h/2,z);m.scale.y=2.1;m.castShadow=true;scene.add(m);}
-r=R[3];cyl(r.x,-1,r.z,10,48,0x694b32,16);for(let i=0;i<5;i++){const m=ball(r.x+Math.sin(i*1.3)*12,45+i*10,r.z+Math.cos(i*1.3)*10,23-i*2,0x22754b);m.material.emissive.set(0x0b4d35);m.material.emissiveIntensity=.28;}for(let i=0;i<70;i++){const a=i*2.399,rad=30+(i%7)*9,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;cyl(x,0,z,.75,5,0x68432d,7);ball(x,6,z,3+(i%3),[0x246c45,0x2d8150,0x3b995b][i%3]);}
+r=R[3];cyl(r.x,-1,r.z,10,48,0x694b32,16);registerObstacleCircle(r.x,r.z,5.2,-1,50);for(let i=0;i<5;i++){const m=ball(r.x+Math.sin(i*1.3)*12,45+i*10,r.z+Math.cos(i*1.3)*10,23-i*2,0x22754b);m.material.emissive.set(0x0b4d35);m.material.emissiveIntensity=.28;}for(let i=0;i<70;i++){const a=i*2.399,rad=30+(i%7)*9,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;cyl(x,0,z,.75,5,0x68432d,7);registerObstacleCircle(x,z,1.35,-1,6);ball(x,6,z,3+(i%3),[0x246c45,0x2d8150,0x3b995b][i%3]);}
 r=R[4];for(let i=0;i<4;i++)box(r.x,i*6,r.z,70-i*13,7,58-i*12,[0x9a704b,0xa98254,0xb78d5d,0xc39a68][i]);for(const x of [-48,-27,27,48])cone(r.x+x,0,r.z-48,6,38,0xd6ad70,5);
 r=R[5];for(let i=0;i<12;i++){const a=i*2.399,x=r.x+Math.cos(a)*(22+(i%3)*30),z=r.z+Math.sin(a)*(22+(i%4)*25),y=35+(i%4)*12;const m=ball(x,y,z,10+(i%3)*3,0x59527f);m.scale.set(1.45,.58,1.1);cone(x,y+5,z,3,22,0x9f8ce7,6);}
 r=R[6];const plaza=new T.Mesh(new T.CylinderGeometry(88,94,3,64),mat(0x58678f,.6,.28));plaza.position.set(0,-1.48,0);scene.add(plaza);for(let i=0;i<20;i++){const a=i*Math.PI*2/20;building(Math.cos(a)*100,Math.sin(a)*100,18,23,18,0x384568,0x8196c1);}for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*56,z=Math.sin(a)*56;cyl(x,0,z,4,24,0x52658e,10);cone(x,24,z,6,16,0x7d9bc5,8);}cyl(0,0,0,10,68,0x53658f,14);cone(0,68,0,15,50,0x74dcff,8);const core=new T.PointLight(0x4be4ff,isMobile?18:60,isMobile?110:220);core.position.set(0,88,0);scene.add(core);
@@ -179,6 +179,53 @@ hero.add(fallbackHero);
 const importedHeroParts={};
 let importedHero=null,heroMixer=null,heroClipActions={},heroCurrentAction=null,importedHeroIsSkinned=false;
 const importedFoliage=[];
+const worldObstacles=[];
+const PLAYER_RADIUS=.62;
+const WATER_SURFACE=-5;
+function registerObstacleBox(bounds,kind='solid',minYOverride=null,maxYOverride=null){
+ const pad=kind==='tree'?0:.32;
+ worldObstacles.push({minX:bounds.min.x-pad,maxX:bounds.max.x+pad,minZ:bounds.min.z-pad,maxZ:bounds.max.z+pad,minY:minYOverride===null?bounds.min.y-.2:minYOverride,maxY:maxYOverride===null?bounds.max.y+.2:maxYOverride,kind});
+}
+function registerObstacleCircle(x,z,radius,minY=-1,maxY=8){
+ worldObstacles.push({cx:x,cz:z,radius,minY,maxY,kind:'tree'});
+}
+function installImportedWorldColliders(root){
+ root.updateMatrixWorld(true);
+ root.traverse(node=>{
+  if(!node.isMesh||!node.visible)return;
+  const name=node.name||'';
+  const isTree=name==='WorldTree_Trunk'||/^SpiritTree_\\d+$/.test(name);
+  const isWall=/^CityWall_\\d+$/.test(name);
+  const isTemple=name==='AshenTemple';
+  if(!isTree&&!isWall&&!isTemple)return;
+  if(!node.geometry.boundingBox)node.geometry.computeBoundingBox();
+  const bounds=new T.Box3().setFromObject(node);
+  if(bounds.isEmpty())return;
+  const size=new T.Vector3();bounds.getSize(size);
+  if(isTree){
+   const center=new T.Vector3();bounds.getCenter(center);
+   const radius=Math.max(size.x,size.z)*.22+.65;
+   registerObstacleCircle(center.x,center.z,radius,-1,Math.max(bounds.max.y,8));
+  }else registerObstacleBox(bounds,'solid',-1,bounds.max.y+.5);
+ });
+}
+function isBlockedAt(x,z,y=hero.position.y){
+ const radius=rideOn?1.35:PLAYER_RADIUS,playerTop=y+2.75;
+ for(const obstacle of worldObstacles){
+  if(playerTop<obstacle.minY||y>obstacle.maxY)continue;
+  if(obstacle.kind==='tree'){
+   const reach=obstacle.radius+radius,dx=x-obstacle.cx,dz=z-obstacle.cz;
+   if(dx*dx+dz*dz<reach*reach)return true;
+  }else if(x+radius>obstacle.minX&&x-radius<obstacle.maxX&&z+radius>obstacle.minZ&&z-radius<obstacle.maxZ)return true;
+ }
+ return false;
+}
+function moveHeroHorizontally(dx,dz){
+ const nextX=T.MathUtils.clamp(hero.position.x+dx,-510,510);
+ const nextZ=T.MathUtils.clamp(hero.position.z+dz,-470,470);
+ if(!isBlockedAt(nextX,hero.position.z))hero.position.x=nextX;
+ if(!isBlockedAt(hero.position.x,nextZ))hero.position.z=nextZ;
+}
 const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHero=gltf.scene;
@@ -188,7 +235,7 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
  const clips=gltf.animations||[];
  importedHero.traverse(node=>{
   if(!node.isMesh)return;
-  node.castShadow=!isMobile;node.receiveShadow=!isMobile;
+  node.castShadow=true;node.receiveShadow=true;
   const mats=Array.isArray(node.material)?node.material:[node.material];
   if(importedHeroIsSkinned&&clips.length){
    // Preserve authored PBR material groups; tune only the cyan-blue ether crystal.
@@ -199,6 +246,8 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
      if(material.emissive)material.emissive.set(0x246fff);
      material.emissiveIntensity=1.0;
     }
+    if(material.name==='Eye Ivory')material.roughness=.22;
+    if(material.name==='Iris Violet'){material.roughness=.16;if(material.emissive)material.emissive.set(0x29194f);material.emissiveIntensity=.24}
     material.needsUpdate=true;
    }
   }else{
@@ -266,11 +315,12 @@ scene.add(fallbackWorld);
 let importedWorld=null;
 gltfLoader.load('assets/ether_world.glb',gltf=>{
  importedWorld=gltf.scene;
- importedWorld.traverse(node=>{if(node.isMesh){node.castShadow=!isMobile;node.receiveShadow=!isMobile;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=Math.max(.45,m.roughness||.7);m.metalness=Math.min(.5,m.metalness||0)}})}});
+ importedWorld.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=T.MathUtils.clamp(m.roughness??.7,.16,.94);m.metalness=T.MathUtils.clamp(m.metalness??0,0,.92);m.envMapIntensity=isMobile?1:1.25}})}});
  const importedOcean=importedWorld.getObjectByName('Abyssal_Ocean');if(importedOcean)importedOcean.visible=false;
  // This GLB node is an oversized vertical slab that blocks the capital skyline.
  const badPlaza=importedWorld.getObjectByName('Citadel_Plaza');if(badPlaza)badPlaza.visible=false;
  importedFoliage.length=0;
+ worldObstacles.length=0;installImportedWorldColliders(importedWorld);
  importedWorld.traverse(node=>{if(node.isMesh&&(/WorldTree_Canopy|SpiritCrown|FloatingIsle/.test(node.name||''))){importedFoliage.push({node,base:node.rotation.z,phase:importedFoliage.length*.71})}});
  scene.add(importedWorld);fallbackWorld.visible=false;window.__ETHER_WORLD_LOADED=true;
 },undefined,error=>{console.warn('World GLB unavailable; using procedural environment.',error);window.__ETHER_WORLD_LOADED=false;});
@@ -281,11 +331,11 @@ function marketStall(x,z,roofColor){
  for(let i=0;i<4;i++)ball(x-2.6+i*1.7,2.25,z+.35,.42,[0xd67b39,0xe3bd45,0x52a66d,0x5e9fc9][i]);
  box(x,1.0,z+2.25,7.6,.16,.18,0xc69a61);
 }
-marketStall(-38,-24,0xa54f48);marketStall(38,-24,0x315f8c);marketStall(-38,25,0x8a6a34);marketStall(38,25,0x397a66);
+marketStall(-38,-24,0xa54f48);marketStall(38,-24,0x315f8c);marketStall(-38,25,0x8a6a34);marketStall(38,25,0x397a66);for(const p of [[-38,-24],[38,-24],[-38,25],[38,25]])registerObstacleBox(new T.Box3(new T.Vector3(p[0]-4.8,-.2,p[1]-3.2),new T.Vector3(p[0]+4.8,3.2,p[1]+3.2)));
 cyl(0,0,42,7.2,.75,0x7c91a6,32);cyl(0,.75,42,2.2,2.5,0x7f9bb2,20);ball(0,2.35,42,1.05,0x54d8f2);
 const cityLamps=[];
 for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=Math.cos(a)*88,z=Math.sin(a)*88;cyl(x,0,z,.18,7.2,0x303b51,10);const lantern=ball(x,7.55,z,.58,0x89ddff);lantern.material.emissive.set(0x3c9ed4);lantern.material.emissiveIntensity=1.0;if(i%(isMobile?9:3)===0){const light=new T.PointLight(0x63bff2,isMobile?2.5:6,isMobile?12:20);light.position.set(x,7,z);scene.add(light)}cityLamps.push(lantern)}
-for(let i=0;i<22;i++){const a=i*2.399,r=68+(i%3)*7,x=Math.cos(a)*r,z=Math.sin(a)*r;cyl(x,0,z,.32,2.6,0x60452f,8);const crown=ball(x,3.6,z,2.25,[0x2f704e,0x3d8558,0x548b59][i%3]);crown.scale.set(1,1.15,1)}
+for(let i=0;i<22;i++){const a=i*2.399,r=68+(i%3)*7,x=Math.cos(a)*r,z=Math.sin(a)*r;cyl(x,0,z,.32,2.6,0x60452f,8);registerObstacleCircle(x,z,.95,-1,4);const crown=ball(x,3.6,z,2.25,[0x2f704e,0x3d8558,0x548b59][i%3]);crown.scale.set(1,1.15,1)}
 let energy=100,path='',seed='',collected=0,questDone=false,rideOn=false,spellFx=null,keys={},touch={},started=false,target=0,cameraYaw=0,cameraPitch=.12,dragPointer=null,lastDragX=0,lastDragY=0,stickPointer=null,stickAxis={x:0,y:0},sprintOn=false,verticalVelocity=0,grounded=true,lastFrameTime=0,currentSpeed=0,lastMoveX=0,lastMoveZ=-1,playerInWater=false,windX=.6,windZ=.2,windStrength=0,heroCastTimer=0;const clock=new T.Clock();
 const stick=$('joystick'),thumb=$('stickThumb');
 function moveStick(e){const rect=stick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.34,len=Math.hypot(dx,dy),scale=len>max?max/len:1,px=dx*scale,py=dy*scale;stickAxis.x=px/max;stickAxis.y=py/max;thumb.style.transform='translate('+px+'px,'+py+'px)'}
@@ -357,8 +407,7 @@ const speedTarget=inputMagnitude>.04?(rideOn?39:(sprintOn?30:19))*inputMagnitude
 currentSpeed+=(speedTarget-currentSpeed)*(1-Math.exp(-(playerInWater?5.2:(inputMagnitude>.04?8.5:10.5))*dt));
 if(currentSpeed>.05){
  const waterDrift=playerInWater?windStrength*.8:0;
- hero.position.x=T.MathUtils.clamp(hero.position.x+(lastMoveX*currentSpeed+windX*waterDrift)*dt,-510,510);
- hero.position.z=T.MathUtils.clamp(hero.position.z+(lastMoveZ*currentSpeed+windZ*waterDrift)*dt,-470,470);
+ moveHeroHorizontally((lastMoveX*currentSpeed+windX*waterDrift)*dt,(lastMoveZ*currentSpeed+windZ*waterDrift)*dt);
  const faceAngle=Math.atan2(lastMoveX,lastMoveZ),angleDelta=Math.atan2(Math.sin(faceAngle-hero.rotation.y),Math.cos(faceAngle-hero.rotation.y));hero.rotation.y+=angleDelta*Math.min(1,dt*10)
 }
 const gait=T.MathUtils.clamp(currentSpeed/19,0,1.45);
@@ -380,8 +429,8 @@ if(gait>.04){
  if(importedHeroParts.rightLeg)importedHeroParts.rightLeg.rotation.x=0;
  if(importedHeroParts.cape){importedHeroParts.cape.rotation.x=Math.sin(t*1.5)*.025-windStrength*.10;importedHeroParts.cape.rotation.z=windX*.045}
 }
-if(!grounded){verticalVelocity-=23*dt;hero.position.y+=verticalVelocity*dt;if(hero.position.y<=0){hero.position.y=0;verticalVelocity=0;grounded=true}}else hero.position.y=Math.sin(t*2.2)*.025;
-if(heroMixer){heroCastTimer=Math.max(0,heroCastTimer-dt);const mode=heroCastTimer>0?'cast':(!grounded?'jump':playerInWater?'swim':currentSpeed>23?'run':currentSpeed>.35?'walk':'idle');playImportedHeroAnimation(mode);heroMixer.update(dt)}
+if(playerInWater){verticalVelocity=0;grounded=false;const swimLevel=WATER_SURFACE+.12+Math.sin(t*2.1)*.07;hero.position.y+=(swimLevel-hero.position.y)*Math.min(1,dt*5.5)}else if(hero.position.y<-.05){verticalVelocity=0;grounded=false;hero.position.y=Math.min(0,hero.position.y+8.5*dt);if(hero.position.y>=-.05){hero.position.y=0;grounded=true}}else if(!grounded){verticalVelocity-=23*dt;hero.position.y+=verticalVelocity*dt;if(hero.position.y<=0){hero.position.y=0;verticalVelocity=0;grounded=true}}else hero.position.y=Math.sin(t*2.2)*.025;
+if(heroMixer){heroCastTimer=Math.max(0,heroCastTimer-dt);const mode=heroCastTimer>0?'cast':(playerInWater?'swim':(!grounded?'jump':currentSpeed>23?'run':currentSpeed>.35?'walk':'idle'));playImportedHeroAnimation(mode);heroMixer.update(dt)}
 if(rideOn){ride.position.set(hero.position.x,Math.sin(t*4)*.13,hero.position.z);ride.rotation.y=hero.rotation.y;rideWheels.forEach(w=>w.rotateX(currentSpeed*dt*.22))}
 clouds.forEach(c=>{c.position.x+=windX*windStrength*dt*1.8;c.position.z+=windZ*windStrength*dt*1.8;if(c.position.x>680)c.position.x=-680;if(c.position.x< -680)c.position.x=680;if(c.position.z>570)c.position.z=-570;if(c.position.z< -570)c.position.z=570});
 importedFoliage.forEach(({node,base,phase})=>{node.rotation.z=base+Math.sin(t*.72+phase)*.025+windX*.018*windStrength});
@@ -390,7 +439,7 @@ if(spellFx){spellFx.t+=dt;spellFx.m.scale.setScalar(1+spellFx.t*15);spellFx.m.ma
 let nearest=R[0],dist=Infinity;R.forEach(r=>{const d=Math.hypot(r.x-hero.position.x,r.z-hero.position.z);if(d<dist){dist=d;nearest=r}});$('regionText').textContent=nearest.name;$('message').textContent=dist<120?nearest.story:'اتبع الطرق القديمة بين الأقاليم السبعة.';
 if(started&&!questDone&&collected>=3&&dist<75&&nearest.id===target){questDone=true;energy=Math.min(100,energy+25);$('message').textContent='✦ اكتملت مهمتك الشخصية! +25 طاقة';hud();save()}
 const camDist=rideOn?15:11.5,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+5.5+cameraPitch*4,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+1.75,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
-window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get windStrength(){return windStrength},get waterSegments(){return waterGeometry.parameters.widthSegments},get heroIsSkinned(){return importedHeroIsSkinned},get heroScale(){return importedHero?importedHero.scale.x:0},get heroJointCount(){const m=importedHero?.getObjectByProperty('isSkinnedMesh',true);return m?.skeleton?.bones?.length||0},get heroAnimationClips(){return Object.keys(heroClipActions)},get heroRigReady(){return importedHeroIsSkinned?['idle','walk','run','jump','swim','cast'].every(n=>!!heroClipActions[n]):!!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
+window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get playerY(){return hero.position.y},get obstacleCount(){return worldObstacles.length},collisionAt(x,z,y=hero.position.y){return isBlockedAt(x,z,y)},setPlayerPosition(x,y,z){hero.position.set(x,y,z);verticalVelocity=0;grounded=true;},get windStrength(){return windStrength},get waterSegments(){return waterGeometry.parameters.widthSegments},get heroIsSkinned(){return importedHeroIsSkinned},get heroScale(){return importedHero?importedHero.scale.x:0},get heroJointCount(){const m=importedHero?.getObjectByProperty('isSkinnedMesh',true);return m?.skeleton?.bones?.length||0},get heroAnimationClips(){return Object.keys(heroClipActions)},get heroRigReady(){return importedHeroIsSkinned?['idle','walk','run','jump','swim','cast'].every(n=>!!heroClipActions[n]):!!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
 hero.position.set(0,0,0);frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{const old=JSON.parse(localStorage.getItem('ether-v2')||'null');if(old&&old.path)$('startNote').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للمتابعة من آخر موقع.'}catch(e){}
 })();
