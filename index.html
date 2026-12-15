@@ -130,6 +130,7 @@ r=R[3];cyl(r.x,-1,r.z,10,48,0x694b32,16);for(let i=0;i<5;i++){const m=ball(r.x+M
 r=R[4];for(let i=0;i<4;i++)box(r.x,i*6,r.z,70-i*13,7,58-i*12,[0x9a704b,0xa98254,0xb78d5d,0xc39a68][i]);for(const x of [-48,-27,27,48])cone(r.x+x,0,r.z-48,6,38,0xd6ad70,5);
 r=R[5];for(let i=0;i<12;i++){const a=i*2.399,x=r.x+Math.cos(a)*(22+(i%3)*30),z=r.z+Math.sin(a)*(22+(i%4)*25),y=35+(i%4)*12;const m=ball(x,y,z,10+(i%3)*3,0x59527f);m.scale.set(1.45,.58,1.1);cone(x,y+5,z,3,22,0x9f8ce7,6);}
 r=R[6];const plaza=new T.Mesh(new T.CylinderGeometry(88,94,3,64),mat(0x58678f,.6,.28));plaza.position.set(0,-1.48,0);scene.add(plaza);for(let i=0;i<20;i++){const a=i*Math.PI*2/20;building(Math.cos(a)*100,Math.sin(a)*100,18,23,18,0x384568,0x8196c1);}for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*56,z=Math.sin(a)*56;cyl(x,0,z,4,24,0x52658e,10);cone(x,24,z,6,16,0x7d9bc5,8);}cyl(0,0,0,10,68,0x53658f,14);cone(0,68,0,15,50,0x74dcff,8);const core=new T.PointLight(0x4be4ff,isMobile?18:60,isMobile?110:220);core.position.set(0,88,0);scene.add(core);
+const clouds=[];
 const skyObjects=[];
 const cloudMat=new T.MeshStandardMaterial({color:0xf1f6ff,roughness:1,transparent:true,opacity:.48,depthWrite:false});
 const cloudCount=isMobile?7:18;
@@ -285,7 +286,7 @@ cyl(0,0,42,7.2,.75,0x7c91a6,32);cyl(0,.75,42,2.2,2.5,0x7f9bb2,20);ball(0,2.35,42
 const cityLamps=[];
 for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=Math.cos(a)*88,z=Math.sin(a)*88;cyl(x,0,z,.18,7.2,0x303b51,10);const lantern=ball(x,7.55,z,.58,0x89ddff);lantern.material.emissive.set(0x3c9ed4);lantern.material.emissiveIntensity=1.0;if(i%(isMobile?9:3)===0){const light=new T.PointLight(0x63bff2,isMobile?2.5:6,isMobile?12:20);light.position.set(x,7,z);scene.add(light)}cityLamps.push(lantern)}
 for(let i=0;i<22;i++){const a=i*2.399,r=68+(i%3)*7,x=Math.cos(a)*r,z=Math.sin(a)*r;cyl(x,0,z,.32,2.6,0x60452f,8);const crown=ball(x,3.6,z,2.25,[0x2f704e,0x3d8558,0x548b59][i%3]);crown.scale.set(1,1.15,1)}
-let energy=100,path='',seed='',collected=0,questDone=false,rideOn=false,spellFx=null,keys={},touch={},started=false,target=0,cameraYaw=0,cameraPitch=.12,dragPointer=null,lastDragX=0,lastDragY=0,stickPointer=null,stickAxis={x:0,y:0},sprintOn=false,verticalVelocity=0,grounded=true,lastFrameTime=0,currentSpeed=0,lastMoveX=0,lastMoveZ=-1,playerInWater=false,windX=.6,windZ=.2,windStrength=0,clouds=[],heroCastTimer=0;const clock=new T.Clock();
+let energy=100,path='',seed='',collected=0,questDone=false,rideOn=false,spellFx=null,keys={},touch={},started=false,target=0,cameraYaw=0,cameraPitch=.12,dragPointer=null,lastDragX=0,lastDragY=0,stickPointer=null,stickAxis={x:0,y:0},sprintOn=false,verticalVelocity=0,grounded=true,lastFrameTime=0,currentSpeed=0,lastMoveX=0,lastMoveZ=-1,playerInWater=false,windX=.6,windZ=.2,windStrength=0,heroCastTimer=0;const clock=new T.Clock();
 const stick=$('joystick'),thumb=$('stickThumb');
 function moveStick(e){const rect=stick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.34,len=Math.hypot(dx,dy),scale=len>max?max/len:1,px=dx*scale,py=dy*scale;stickAxis.x=px/max;stickAxis.y=py/max;thumb.style.transform='translate('+px+'px,'+py+'px)'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
