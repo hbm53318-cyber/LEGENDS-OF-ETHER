@@ -1,0 +1,43 @@
+# Ether Hero Character Asset Handoff
+
+This project uses the hero asset in both the Three.js browser build and the Godot build.
+
+## Files to upload
+
+1. `assets/hero_reference.png`
+   - The approved full-body character concept image.
+   - This is a visual reference only. A PNG cannot be used as a fully animated 3D player model.
+
+2. `assets/ether_hero.glb`
+   - Replace the current file at this exact path with the finished, rigged 3D hero.
+   - Preferred format: one binary glTF (`.glb`) containing the character mesh, materials/textures, humanoid skeleton, skin weights, and animation clips.
+   - Keep the model rooted at ground level, with the feet at Y=0 and the character facing +Z.
+   - Aim for a game-ready model with optimized geometry and embedded PBR textures (base color, normal, metallic/roughness). Keep hair and cape as separate skinned meshes or bone-driven secondary parts.
+
+## Required rig and animation clips
+
+Include a humanoid skeleton and clips in the same GLB. Use these names so both game builds can recognize them:
+
+| Clip name | Expected use | Loop |
+|---|---|---|
+| `Idle` | Standing / breathing | Yes |
+| `Walk` | Walking | Yes |
+| `Run` | Sprinting | Yes |
+| `Jump` | Jump / airborne motion | No |
+| `Swim` | Moving through water | Yes |
+| `Cast` | Ether spell casting | No |
+
+Optional useful clips: `Fall`, `Land`, `Attack`, `Hit`, and `Climb`.
+
+The cape and long hair should have secondary bones or a dedicated cloth/hair animation so wind can move them naturally. Avoid exporting the animation as a video: the game needs actual skeletal animation data inside the GLB.
+
+## Important
+
+- Do not rename the required file or place it in a different folder unless the game loader is updated too.
+- Do not replace `ether_hero.glb` with the PNG reference.
+- A separate FBX source file may be included for backup, but the game currently loads the GLB asset.
+- If the animation clips are supplied in separate files instead of embedded in the GLB, the importer must be adapted to retarget them to the exact same skeleton.
+
+## Current integration
+
+Both game builds now look for embedded GLB animation clips and select Idle, Walk, Run, Jump, Swim, and Cast according to the player's state. If the old non-rigged GLB is still installed, the game uses its legacy procedural limb movement instead.
