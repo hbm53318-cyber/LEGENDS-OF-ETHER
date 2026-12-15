@@ -238,8 +238,8 @@ function frame(){requestAnimationFrame(frame);const now=performance.now();if(isM
 const inputMagnitude=Math.min(1,Math.hypot(dx,dz));
 if(inputMagnitude>.04){const n=Math.max(1,Math.hypot(dx,dz));dx/=n;dz/=n;lastMoveX=dx*Math.cos(cameraYaw)+dz*Math.sin(cameraYaw);lastMoveZ=-dx*Math.sin(cameraYaw)+dz*Math.cos(cameraYaw)}
 const speedTarget=inputMagnitude>.04?(rideOn?39:(sprintOn?30:19))*inputMagnitude:0;
-currentSpeed=T.MathUtils.damp(currentSpeed,speedTarget,inputMagnitude>.04?8.5:10.5,dt);
-if(currentSpeed>.05){hero.position.x=T.MathUtils.clamp(hero.position.x+lastMoveX*currentSpeed*dt,-510,510);hero.position.z=T.MathUtils.clamp(hero.position.z+lastMoveZ*currentSpeed*dt,-470,470);hero.rotation.y=T.MathUtils.lerpAngle(hero.rotation.y,Math.atan2(lastMoveX,lastMoveZ),Math.min(1,dt*10))}
+currentSpeed+=(speedTarget-currentSpeed)*(1-Math.exp(-(inputMagnitude>.04?8.5:10.5)*dt));
+if(currentSpeed>.05){hero.position.x=T.MathUtils.clamp(hero.position.x+lastMoveX*currentSpeed*dt,-510,510);hero.position.z=T.MathUtils.clamp(hero.position.z+lastMoveZ*currentSpeed*dt,-470,470);const faceAngle=Math.atan2(lastMoveX,lastMoveZ),angleDelta=Math.atan2(Math.sin(faceAngle-hero.rotation.y),Math.cos(faceAngle-hero.rotation.y));hero.rotation.y+=angleDelta*Math.min(1,dt*10)}
 const gait=T.MathUtils.clamp(currentSpeed/19,0,1.45);
 if(gait>.04){
  const swing=Math.sin(t*(7+gait*4))*gait*.42;
