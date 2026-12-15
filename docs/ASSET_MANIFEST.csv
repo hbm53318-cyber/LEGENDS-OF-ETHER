@@ -9,3 +9,10 @@ assets/ether_hero.glb,model,Hero model,reused existing repository asset
 assets/world_map.png,image,World atlas map,reused existing repository image
 assets/world_map.svg,image,Scalable world map,reused existing repository asset
 assets/regions/README.md,documentation,Seven-region landmark notes,added
+assets/regions/region_01_light_kingdom.glb,model,Light Kingdom landmark placeholder,added
+assets/regions/region_02_dragon_peaks.glb,model,Dragon Peaks landmark placeholder,added
+assets/regions/region_03_crystal_sea.glb,model,Crystal Sea landmark placeholder,added
+assets/regions/region_04_spirit_forest.glb,model,Spirit Forest landmark placeholder,added
+assets/regions/region_05_ashen_desert.glb,model,Ashen Desert landmark placeholder,added
+assets/regions/region_06_sky_archipelago.glb,model,Sky Archipelago landmark placeholder,added
+assets/regions/region_07_ether_city.glb,model,Ether City landmark placeholder,added
