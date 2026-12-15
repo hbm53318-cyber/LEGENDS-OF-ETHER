@@ -14,6 +14,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #brand{font-weight:900;letter-spacing:.6px;color:#a8f2ff}small{display:block;color:#c4d5f1;font-size:11px}
 #bars{min-width:145px;text-align:left;direction:ltr} .bar{height:6px;background:#23314c;border-radius:8px;margin:5px 0 2px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#27d7ff,#657aff)}
 #pathPanel{position:fixed;top:83px;right:10px;max-width:215px;z-index:2;pointer-events:none}
+#questPanel{position:fixed;top:145px;right:10px;max-width:225px;z-index:2;pointer-events:none;font-size:12px}#questPanel b{color:#a8f2ff}#questProgress{color:#f3d58b;display:block;margin-top:4px}@media(max-width:560px){#questPanel{top:160px;max-width:175px;font-size:10px}}
 #map{position:fixed;top:83px;left:10px;width:116px;height:116px;border-radius:50%;border:2px solid #7ddfff88;background:#07152bd9;z-index:2;overflow:hidden}
 #map canvas{width:100%;height:100%}
 #leftControls{position:fixed;bottom:15px;left:15px;z-index:3;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:4px}
@@ -40,6 +41,7 @@ h1{font-size:clamp(22px,4vw,36px);margin:12px 0 4px;color:#b5f6ff}p{line-height:
  <div class="panel" id="bars"><b id="energyText">✦ 100 / 100</b><div class="bar"><i id="energyBar"></i></div><small id="regionText">سهل البدايات</small></div>
 </div>
 <div id="pathPanel" class="panel"><b>مسارك الشخصي</b><small id="pathText">بانتظار اختيار المصير</small><small id="seedText">بذرة المصير: —</small></div>
+<div id="questPanel" class="panel"><b>مهمتك الأولى</b><small id="questText">اختر مصيرك لبدء المهمة</small><small id="questProgress">البلورات: 0 / 3</small></div>
 <div id="map"><canvas id="mapCanvas" width="180" height="180"></canvas></div>
 <div id="leftControls">
  <button class="empty"></button><button data-dir="up">▲</button><button class="empty"></button>
@@ -113,14 +115,20 @@ h1{font-size:clamp(22px,4vw,36px);margin:12px 0 4px;color:#b5f6ff}p{line-height:
  const crystals=[];for(let i=0;i<60;i++){const c=new THREE.Mesh(new THREE.OctahedronGeometry(.9),material(0x5feaff,1.25));c.position.set((Math.random()-.5)*740,1.2,(Math.random()-.5)*740);scene.add(c);crystals.push(c);}
  const portals=[];regions.forEach((r,i)=>{const g=new THREE.Group();g.position.set(r.x+18,0,r.z+4);const ring=new THREE.Mesh(new THREE.TorusGeometry(3.6,.28,10,40),material([0x65deff,0xffa06a,0xa68aff,0x69e8b5][i%4],1.4));ring.position.y=4;g.add(ring);scene.add(g);portals.push(g);});
  let energy=100,chosen=false,keys={},touch={},spellEffect=null,nearRegion=regions[0],destiny=null,seed='';
+ let crystalsCollected=0,questTarget=null,questDone=false,questNotice='';
+ const questByPath={'حارس النور':'اجمع 3 بلورات ثم اذهب إلى مملكة النور.','وارث الظلال':'اجمع 3 بلورات ثم اذهب إلى غابة الأرواح.','رحّال العواصف':'اجمع 3 بلورات ثم اذهب إلى قمم التنين.','ساحر الأرواح':'اجمع 3 بلورات ثم اذهب إلى أرخبيل السماء.'};
+ const questRegionByPath={'حارس النور':'مملكة النور','وارث الظلال':'غابة الأرواح','رحّال العواصف':'قمم التنين','ساحر الأرواح':'أرخبيل السماء'};
+ function updateQuest(){document.getElementById('questText').textContent=questDone?'اكتملت المهمة! مكافأتك: +25 طاقة':(questByPath[destiny]||'اختر مصيرك لبدء المهمة');document.getElementById('questProgress').textContent='البلورات: '+crystalsCollected+' / 3 • الوجهة: '+(questTarget||'—');}
  const clock=new THREE.Clock(),mapCtx=document.getElementById('mapCanvas').getContext('2d');
  function updateEnergy(){document.getElementById('energyText').textContent='✦ '+Math.round(energy)+' / 100';document.getElementById('energyBar').style.width=energy+'%';}
  function choose(path,color){
   destiny=path;seed=Math.random().toString(36).slice(2,9).toUpperCase();
+  crystalsCollected=0;questDone=false;questTarget=questRegionByPath[path]||regions[Math.floor(Math.random()*regions.length)].name;
+  try{const prior=JSON.parse(localStorage.getItem('ether-save')||'null');if(prior&&prior.path===path){seed=prior.seed||seed;hero.position.x=prior.x||0;hero.position.z=prior.z||0;energy=prior.energy??100;crystalsCollected=prior.crystalsCollected||0;questDone=!!prior.questDone;}}catch(e){}
   chosen=true;aura.color.set(color);cloak.material.color.set(color);body.material.emissive.set(color);
   document.getElementById('pathText').textContent=path;document.getElementById('seedText').textContent='بذرة المصير: '+seed;
-  document.getElementById('start').style.display='none';
-  try{localStorage.setItem('ether-save',JSON.stringify({path,seed,energy:100,x:0,z:0}));}catch(e){}
+  document.getElementById('start').style.display='none';updateEnergy();updateQuest();
+  try{localStorage.setItem('ether-save',JSON.stringify({path,seed,energy,x:hero.position.x,z:hero.position.z,crystalsCollected,questDone}));}catch(e){}
  }
  document.querySelectorAll('[data-path]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.path,b.dataset.color)));
  document.getElementById('random').addEventListener('click',()=>{const p=[['حارس النور','#54dfff'],['وارث الظلال','#a17aff'],['رحّال العواصف','#ffc45c'],['ساحر الأرواح','#65f0b2']][Math.floor(Math.random()*4)];choose(p[0],p[1]);});
@@ -143,17 +151,17 @@ h1{font-size:clamp(22px,4vw,36px);margin:12px 0 4px;color:#b5f6ff}p{line-height:
    if(dx||dz){const n=Math.hypot(dx,dz);dx/=n;dz/=n;hero.position.x+=dx*speed*dt;hero.position.z+=dz*speed*dt;hero.rotation.y=Math.atan2(dx,dz);}
    hero.position.x=THREE.MathUtils.clamp(hero.position.x,-390,390);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-390,390);
   }
-  crystals.forEach(c=>{if(c.visible){c.rotation.y+=dt*1.2;c.position.y=1.2+Math.sin(clock.elapsedTime*2+c.position.x)*.25;if(c.position.distanceTo(hero.position)<2.6){c.visible=false;energy=Math.min(100,energy+4);updateEnergy();}}});
+  crystals.forEach(c=>{if(c.visible){c.rotation.y+=dt*1.2;c.position.y=1.2+Math.sin(clock.elapsedTime*2+c.position.x)*.25;if(c.position.distanceTo(hero.position)<2.6){c.visible=false;energy=Math.min(100,energy+4);crystalsCollected++;updateEnergy();updateQuest();try{localStorage.setItem('ether-save',JSON.stringify({path:destiny,seed,energy,x:hero.position.x,z:hero.position.z,crystalsCollected,questDone}));}catch(e){}}}});
   portals.forEach(p=>{p.rotation.y=Math.sin(clock.elapsedTime*.7)*.1;});
   if(spellEffect){spellEffect.t+=dt;spellEffect.mesh.scale.setScalar(1+spellEffect.t*11);spellEffect.mesh.material.opacity=Math.max(0,.52-spellEffect.t*.42);if(spellEffect.t>1.25){scene.remove(spellEffect.mesh);spellEffect=null;}}
   let nearest=regions[0],dist=Infinity;regions.forEach(r=>{const d=Math.hypot(hero.position.x-r.x,hero.position.z-r.z);if(d<dist){dist=d;nearest=r;}});
-  if(dist<75){document.getElementById('regionText').textContent=nearest.name;document.getElementById('message').textContent=nearest.story;}else{document.getElementById('regionText').textContent='براري الأثير';}
+  if(dist<75){document.getElementById('regionText').textContent=nearest.name;document.getElementById('message').textContent=nearest.story;if(chosen&&!questDone&&nearest.name===questTarget&&crystalsCollected>=3){questDone=true;energy=Math.min(100,energy+25);updateEnergy();updateQuest();document.getElementById('message').textContent='🎉 اكتملت مهمتك الشخصية! حصلت على 25 طاقة إضافية.';try{localStorage.setItem('ether-save',JSON.stringify({path:destiny,seed,energy,x:hero.position.x,z:hero.position.z,crystalsCollected,questDone}));}catch(e){}}}else{document.getElementById('regionText').textContent='براري الأثير';}
   camera.position.lerp(new THREE.Vector3(hero.position.x,hero.position.y+17,hero.position.z+25),.075);camera.lookAt(hero.position.x,hero.position.y+1,hero.position.z);
   drawMap();renderer.render(scene,camera);
  }
  animate();
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
- try{const old=JSON.parse(localStorage.getItem('ether-save')||'null');if(old&&old.path){document.getElementById('status').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للبدء من جديد في هذا النموذج.';}}catch(e){}
+ try{const old=JSON.parse(localStorage.getItem('ether-save')||'null');if(old&&old.path){document.getElementById('status').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للمتابعة من موقعك السابق.';}}catch(e){}
 })();
 </script>
 </body></html>
