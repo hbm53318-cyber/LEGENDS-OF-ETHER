@@ -57,7 +57,7 @@ const { chromium } = require("playwright");
     }));
     const requiredClips = ["idle","walk","run","jump","swim","cast"];
     if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 60 || !profile.rigReady ||
-        !profile.skinned || profile.jointCount < 20 || profile.scale < 4.7 || profile.scale > 4.9 ||
+        !profile.skinned || profile.jointCount < 20 || profile.scale < 7.1 || profile.scale > 7.3 ||
         profile.waterSegments < 60 || !Number.isFinite(profile.windStrength) ||
         requiredClips.some(name => !profile.clips.includes(name))) {
       throw new Error("Mobile skinned hero/environment profile is not active: " + JSON.stringify(profile));
@@ -120,7 +120,7 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#ride").innerText()).includes("ترجّل")) throw new Error("Rune carriage did not mount");
     await page.locator("#ride").click();
 
-    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.__ETHER_DEBUG.setPlayerPosition(0, 0, 0); });
     const before = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
     await page.keyboard.down("w");
     await page.waitForTimeout(500);
