@@ -57,14 +57,28 @@ func _physics_process(delta: float) -> void:
 	var moving := direction.length_squared() > 0.001
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("ui_page_up")
 	var target_speed := mounted_speed if is_mounted else (run_speed if sprinting else walk_speed)
+	var world := get_node_or_null("../World") as EtherWorld
+	var surface: Dictionary = world.get_surface_conditions(global_position) if world else {}
+	var in_water := bool(surface.get("in_water", false))
+	var wind: Vector3 = surface.get("wind", Vector3.ZERO)
+	var wind_strength := float(surface.get("wind_strength", 0.0))
+	var water_drag := 0.48 if in_water else 1.0
+	var wind_drift := wind * wind_strength * (2.2 if in_water else 0.28)
 
 	if moving:
-		velocity.x = move_toward(velocity.x, direction.x * target_speed, acceleration * delta)
-		velocity.z = move_toward(velocity.z, direction.z * target_speed, acceleration * delta)
+		var headwind := maxf(0.0, -direction.dot(wind))
+		target_speed *= water_drag * (1.0 - headwind * 0.10 * wind_strength)
+		velocity.x = move_toward(velocity.x, direction.x * target_speed + wind_drift.x, acceleration * delta)
+		velocity.z = move_toward(velocity.z, direction.z * target_speed + wind_drift.z, acceleration * delta)
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), minf(1.0, delta * 10.0))
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta * 1.35)
-		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta * 1.35)
+		var drag := acceleration * (2.1 if in_water else 1.35)
+		velocity.x = move_toward(velocity.x, wind_drift.x, drag * delta)
+		velocity.z = move_toward(velocity.z, wind_drift.z, drag * delta)
+
+	# Water slows acceleration and allows a gentle current to carry the player.
+	if in_water and not is_on_floor():
+		velocity.y = maxf(velocity.y, -2.4)
 
 	move_and_slide()
 	_animate_character(delta, moving)
