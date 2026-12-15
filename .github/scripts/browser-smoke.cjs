@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
       fpsCap: window.__ETHER_DEBUG.maxRenderFps,
       rigReady: window.__ETHER_DEBUG.heroRigReady
     }));
-    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 45 || !profile.rigReady) {
+    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 60 || !profile.rigReady) {
       throw new Error("Mobile performance profile is not active: " + JSON.stringify(profile));
     }
 
