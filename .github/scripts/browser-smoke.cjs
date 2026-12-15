@@ -41,9 +41,11 @@ const { chromium } = require("playwright");
     await page.locator("#jumpButton").click();
     await page.waitForFunction(() => window.__ETHER_DEBUG.jumpHeight > 0.2, null, { timeout: 3000 });
 
-    await page.locator("#sprintButton").evaluate(el => el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    const sprintBox = await page.locator("#sprintButton").boundingBox();
+    await page.mouse.move(sprintBox.x + sprintBox.width / 2, sprintBox.y + sprintBox.height / 2);
+    await page.mouse.down();
     const sprinting = await page.evaluate(() => window.__ETHER_DEBUG.sprinting);
-    await page.locator("#sprintButton").evaluate(el => el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })));
+    await page.mouse.up();
     if (!sprinting) throw new Error("Sprint touch control did not activate");
 
     const stickBox = await page.locator("#joystick").boundingBox();
