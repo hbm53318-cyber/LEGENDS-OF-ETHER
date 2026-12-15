@@ -24,9 +24,36 @@ const { chromium } = require("playwright");
 
     await page.locator('[data-path="حارس النور"]').click();
     await page.waitForFunction(() => document.querySelector("#startLayer").style.display === "none");
+    const profile = await page.evaluate(() => ({
+      mobile: window.__ETHER_DEBUG.mobileProfile,
+      pixelRatio: window.__ETHER_DEBUG.renderPixelRatio,
+      fpsCap: window.__ETHER_DEBUG.maxRenderFps
+    }));
+    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 30) {
+      throw new Error("Mobile performance profile is not active: " + JSON.stringify(profile));
+    }
+
     await page.locator("#spell").click();
     const energy = await page.locator("#energyText").innerText();
     if (!energy.includes("85")) throw new Error("Ether spell did not spend 15 energy: " + energy);
+
+    await page.locator("#jumpButton").click();
+    await page.waitForFunction(() => window.__ETHER_DEBUG.jumpHeight > 0.2, null, { timeout: 3000 });
+
+    await page.locator("#sprintButton").evaluate(el => el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    const sprinting = await page.evaluate(() => window.__ETHER_DEBUG.sprinting);
+    await page.locator("#sprintButton").evaluate(el => el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })));
+    if (!sprinting) throw new Error("Sprint touch control did not activate");
+
+    const stickBox = await page.locator("#joystick").boundingBox();
+    const beforeStick = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
+    await page.mouse.move(stickBox.x + stickBox.width / 2, stickBox.y + stickBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(stickBox.x + stickBox.width / 2, stickBox.y + 16, { steps: 5 });
+    await page.waitForTimeout(450);
+    await page.mouse.up();
+    const afterStick = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
+    if (afterStick >= beforeStick - 1) throw new Error("Virtual joystick did not move the hero forward");
 
     await page.locator("#ride").click();
     if (!(await page.locator("#ride").innerText()).includes("ترجّل")) throw new Error("Rune carriage did not mount");
@@ -37,7 +64,7 @@ const { chromium } = require("playwright");
     await page.waitForTimeout(500);
     await page.keyboard.up("ArrowUp");
     const after = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
-    if (after <= before + 1) throw new Error("Movement input did not move the hero");
+    if (after >= before - 1) throw new Error("Keyboard movement did not move the hero forward");
 
     await page.locator("#mapButton").click();
     if (await page.locator("#mapLayer").evaluate(el => getComputedStyle(el).display) === "none") {
@@ -46,7 +73,7 @@ const { chromium } = require("playwright");
     await page.locator("#closeMap").click();
 
     if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
-    console.log("Mobile browser smoke test passed: hero GLB, seven-realm world GLB, path choice, spell, carriage, movement and map.");
+    console.log("Mobile browser smoke test passed: mobile render profile, imported hero/world, destiny, spell, jump, sprint, virtual joystick, keyboard movement, carriage and map.");
     await page.screenshot({ path: "/tmp/ether-mobile-smoke.png", fullPage: true });
   } finally {
     await browser.close();
