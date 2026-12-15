@@ -54,9 +54,14 @@ const { chromium } = require("playwright");
     await page.mouse.down();
     await page.mouse.move(stickBox.x + stickBox.width / 2, stickBox.y + 16, { steps: 5 });
     await page.waitForTimeout(450);
+    const stickState = await page.evaluate(() => ({
+      axis: window.__ETHER_DEBUG.stickAxis,
+      speed: window.__ETHER_DEBUG.moveSpeed,
+      position: window.__ETHER_DEBUG.playerPosition
+    }));
     await page.mouse.up();
     const afterStick = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
-    if (afterStick >= beforeStick - 1) throw new Error("Virtual joystick did not move the hero forward");
+    if (afterStick >= beforeStick - 1) throw new Error("Virtual joystick did not move the hero forward: " + JSON.stringify({stickState,beforeStick,afterStick}));
 
     await page.locator("#ride").click();
     if (!(await page.locator("#ride").innerText()).includes("ترجّل")) throw new Error("Rune carriage did not mount");
