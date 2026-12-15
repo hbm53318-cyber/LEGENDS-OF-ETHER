@@ -27,9 +27,10 @@ const { chromium } = require("playwright");
     const profile = await page.evaluate(() => ({
       mobile: window.__ETHER_DEBUG.mobileProfile,
       pixelRatio: window.__ETHER_DEBUG.renderPixelRatio,
-      fpsCap: window.__ETHER_DEBUG.maxRenderFps
+      fpsCap: window.__ETHER_DEBUG.maxRenderFps,
+      rigReady: window.__ETHER_DEBUG.heroRigReady
     }));
-    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 30) {
+    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 30 || !profile.rigReady) {
       throw new Error("Mobile performance profile is not active: " + JSON.stringify(profile));
     }
 
@@ -66,6 +67,14 @@ const { chromium } = require("playwright");
     const after = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
     if (after >= before - 1) throw new Error("Keyboard movement did not move the hero forward");
 
+    const yawBefore = await page.evaluate(() => window.__ETHER_DEBUG.cameraYaw);
+    await page.mouse.move(320, 420);
+    await page.mouse.down();
+    await page.mouse.move(260, 420, { steps: 5 });
+    await page.mouse.up();
+    const yawAfter = await page.evaluate(() => window.__ETHER_DEBUG.cameraYaw);
+    if (Math.abs(yawAfter - yawBefore) < 0.1) throw new Error("Right-side camera drag did not rotate the view");
+
     await page.locator("#mapButton").click();
     if (await page.locator("#mapLayer").evaluate(el => getComputedStyle(el).display) === "none") {
       throw new Error("World map did not open");
@@ -73,7 +82,7 @@ const { chromium } = require("playwright");
     await page.locator("#closeMap").click();
 
     if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
-    console.log("Mobile browser smoke test passed: mobile render profile, imported hero/world, destiny, spell, jump, sprint, virtual joystick, keyboard movement, carriage and map.");
+    console.log("Mobile browser smoke test passed: mobile render profile, imported animated hero/world, mobile rendering, destiny, spell, jump, sprint, joystick movement, keyboard movement, camera drag, carriage and map.");
     await page.screenshot({ path: "/tmp/ether-mobile-smoke.png", fullPage: true });
   } finally {
     await browser.close();
