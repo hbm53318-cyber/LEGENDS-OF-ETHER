@@ -38,7 +38,7 @@ directional_shadow_mode = 1
 script = ExtResource("2_world")
 
 [node name="WorldModel" parent="World" instance=ExtResource("4_world_model")]
-visible = false
+visible = true
 position = Vector3(0, -2, 0)
 
 [node name="Player" type="CharacterBody3D" parent="."]
@@ -50,7 +50,7 @@ position = Vector3(0, 1.0, 0)
 shape = SubResource("Capsule_player")
 
 [node name="HeroModel" parent="Player" instance=ExtResource("5_hero_model")]
-visible = false
+visible = true
 position = Vector3(0, 0, 0)
 scale = Vector3(0.72, 0.72, 0.72)
 
