@@ -79,13 +79,12 @@ func _build_region_islands() -> void:
 		mesh.height = 10.0
 		mesh.radial_segments = 96
 		island.mesh = mesh
-		island.position = REGION_POSITIONS[index] + Vector3(0, -2.6, 0)
+		island.position = REGION_POSITIONS[index] + Vector3(0, -5.0, 0)
 		var material := StandardMaterial3D.new()
 		material.albedo_color = REGION_COLORS[index].darkened(0.12)
 		material.roughness = 0.94
 		island.material_override = material
 		island.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		island.receive_shadow = true
 		add_child(island)
 
 		var body := StaticBody3D.new()
@@ -125,6 +124,15 @@ func _build_bridges() -> void:
 			slab.rotation.y = atan2(delta.x, delta.z)
 			slab.material_override = _material(Color(0.32, 0.48, 0.62))
 			add_child(slab)
+			var bridge_body := StaticBody3D.new()
+			bridge_body.position = point
+			bridge_body.rotation.y = atan2(delta.x, delta.z)
+			var bridge_collision := CollisionShape3D.new()
+			var bridge_shape := BoxShape3D.new()
+			bridge_shape.size = mesh.size
+			bridge_collision.shape = bridge_shape
+			bridge_body.add_child(bridge_collision)
+			add_child(bridge_body)
 			var glow := MeshInstance3D.new()
 			var strip := BoxMesh.new()
 			strip.size = Vector3(0.16, 0.12, 10.0)
@@ -256,9 +264,7 @@ func _build_city_house(at: Vector3, dimensions: Vector3, tint: Color) -> void:
 	_add_box(at + Vector3(0, dimensions.y + 0.5, 0), Vector3(dimensions.x + 0.9, 0.55, dimensions.z + 0.9), tint.darkened(0.18))
 
 func _add_road(position: Vector3, size: Vector3) -> void:
-	var road := _add_box(position, size, Color(0.12, 0.16, 0.23))
-	road.material_override = _material(Color(0.12, 0.16, 0.23))
-	road.receive_shadow = true
+	_add_box(position, size, Color(0.12, 0.16, 0.23))
 
 func _build_market(at: Vector3) -> void:
 	for i in range(5):
@@ -419,7 +425,6 @@ func _add_box(position: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	node.position = position
 	node.material_override = _material(color)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	node.receive_shadow = true
 	add_child(node)
 	return node
 
