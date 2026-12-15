@@ -27,6 +27,7 @@ var _message_label: Label
 var _save_timer: float = 0.0
 
 func _ready() -> void:
+	_configure_keyboard()
 	world.shard_collected.connect(_on_shard_collected)
 	_build_hud()
 	_load_progress()
@@ -41,6 +42,17 @@ func _process(delta: float) -> void:
 		_save_timer = 0.0
 		_save_progress()
 	_update_region_and_quest()
+
+func _configure_keyboard() -> void:
+	_add_key_binding("ui_up", KEY_W)
+	_add_key_binding("ui_down", KEY_S)
+	_add_key_binding("ui_left", KEY_A)
+	_add_key_binding("ui_right", KEY_D)
+
+func _add_key_binding(action: String, keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	InputMap.action_add_event(action, event)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
