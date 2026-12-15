@@ -115,6 +115,7 @@ R.forEach(island);
 function box(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color,.82,.09));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
 function cone(x,y,z,r,h,color,n=8){const m=new T.Mesh(new T.ConeGeometry(r,h,n),mat(color,.68,.12,.07));m.position.set(x,y+h/2,z);m.castShadow=true;scene.add(m);return m;}
 function cyl(x,y,z,r,h,color,n=12){const m=new T.Mesh(new T.CylinderGeometry(r*.82,r,h,n),mat(color,.72,.12));m.position.set(x,y+h/2,z);m.castShadow=true;scene.add(m);return m;}
+const worldObstacles=[];
 function ball(x,y,z,r,color){const m=new T.Mesh(new T.IcosahedronGeometry(r,1),mat(color,.72,.06,.06));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;}
 function building(x,z,w,h,d,base,roof){
  box(x,0,z,w,h,d,base);registerObstacleBox(new T.Box3(new T.Vector3(x-w*.52,-.5,z-d*.52),new T.Vector3(x+w*.52,h+.6,z+d*.52)));const roofObj=cone(x,h+.02,z,Math.max(w,d)*.68,Math.max(3,h*.27),roof,6);roofObj.rotation.y=Math.PI/6;
@@ -179,7 +180,6 @@ hero.add(fallbackHero);
 const importedHeroParts={};
 let importedHero=null,heroMixer=null,heroClipActions={},heroCurrentAction=null,importedHeroIsSkinned=false;
 const importedFoliage=[];
-const worldObstacles=[];
 const PLAYER_RADIUS=.62;
 const WATER_SURFACE=-5;
 function registerObstacleBox(bounds,kind='solid',minYOverride=null,maxYOverride=null){
