@@ -70,10 +70,10 @@ function island(r){
  const sm=(a,b,x)=>{const q=T.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q)};
  for(let j=0;j<=rings;j++){const t=j/rings;for(let i=0;i<segs;i++){
   const a=i/segs*Math.PI*2,jag=1+.045*Math.sin(a*5+r.id)+.022*Math.cos(a*11-r.id*.7),rr=t*jag,x=Math.cos(a)*r.rx*rr,z=Math.sin(a)*r.rz*rr;
-  const coast=sm(.72,1,t),plateau=1-sm(.56,.99,t);let h=r.id===6?.15:3.2+2.4*Math.sin(a*3+r.id)*Math.sin(t*8);
-  h+=plateau*(r.id===3?3.5:r.id===1?5:2.2);if(r.id===1)h+=Math.pow(Math.max(0,Math.sin(a*5+.8)),7)*9*(1-t);
-  if(r.id===3)h+=Math.sin(t*17+a*4)*1.1*(1-t);if(r.id===4)h+=Math.sin(a*3+t*8);
-  h-=coast*4.8;v.push(r.x+x,-1+h,r.z+z);
+  const coast=sm(.72,1,t),plateau=1-sm(.56,.99,t);let h=1+(r.id===6?0:.48*Math.sin(a*3+r.id)*Math.sin(t*8));
+  h+=plateau*(r.id===3?.7:r.id===1?1.4:.45);if(r.id===1)h+=Math.pow(Math.max(0,Math.sin(a*5+.8)),7)*5*(1-t);
+  if(r.id===3)h+=Math.sin(t*17+a*4)*.55*(1-t);if(r.id===4)h+=Math.sin(a*3+t*8)*.5;
+  h-=coast*4.2;v.push(r.x+x,-1+h,r.z+z);
   const q=t>.88?c2.clone().lerp(c1,(1-t)/.12):t>.68?c1.clone().lerp(c0,(.88-t)/.20):c0.clone().lerp(c1,.10);c.push(q.r,q.g,q.b);
  }}
  for(let j=0;j<rings;j++)for(let i=0;i<segs;i++){const a=j*segs+i,b=j*segs+(i+1)%segs,d=(j+1)*segs+i,e=(j+1)*segs+(i+1)%segs;ix.push(a,d,b,b,d,e)}
@@ -100,7 +100,7 @@ r=R[2];for(let i=0;i<18;i++){const a=i*2.4,x=r.x+Math.cos(a)*(35+(i%3)*13),z=r.z
 r=R[3];cyl(r.x,-1,r.z,10,48,0x694b32,16);for(let i=0;i<5;i++){const m=ball(r.x+Math.sin(i*1.3)*12,45+i*10,r.z+Math.cos(i*1.3)*10,23-i*2,0x22754b);m.material.emissive.set(0x0b4d35);m.material.emissiveIntensity=.28;}for(let i=0;i<70;i++){const a=i*2.399,rad=30+(i%7)*9,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;cyl(x,0,z,.75,5,0x68432d,7);ball(x,6,z,3+(i%3),[0x246c45,0x2d8150,0x3b995b][i%3]);}
 r=R[4];for(let i=0;i<4;i++)box(r.x,i*6,r.z,70-i*13,7,58-i*12,[0x9a704b,0xa98254,0xb78d5d,0xc39a68][i]);for(const x of [-48,-27,27,48])cone(r.x+x,0,r.z-48,6,38,0xd6ad70,5);
 r=R[5];for(let i=0;i<12;i++){const a=i*2.399,x=r.x+Math.cos(a)*(22+(i%3)*30),z=r.z+Math.sin(a)*(22+(i%4)*25),y=35+(i%4)*12;const m=ball(x,y,z,10+(i%3)*3,0x59527f);m.scale.set(1.45,.58,1.1);cone(x,y+5,z,3,22,0x9f8ce7,6);}
-r=R[6];const plaza=new T.Mesh(new T.CylinderGeometry(88,94,3,64),mat(0x58678f,.6,.28));plaza.position.set(0,-.3,0);scene.add(plaza);for(let i=0;i<20;i++){const a=i*Math.PI*2/20;building(Math.cos(a)*100,Math.sin(a)*100,18,23,18,0x384568,0x8196c1);}for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*56,z=Math.sin(a)*56;cyl(x,0,z,4,24,0x52658e,10);cone(x,24,z,6,16,0x7d9bc5,8);}cyl(0,0,0,10,68,0x53658f,14);cone(0,68,0,15,50,0x74dcff,8);const core=new T.PointLight(0x4be4ff,60,220);core.position.set(0,88,0);scene.add(core);
+r=R[6];const plaza=new T.Mesh(new T.CylinderGeometry(88,94,3,64),mat(0x58678f,.6,.28));plaza.position.set(0,-1.48,0);scene.add(plaza);for(let i=0;i<20;i++){const a=i*Math.PI*2/20;building(Math.cos(a)*100,Math.sin(a)*100,18,23,18,0x384568,0x8196c1);}for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*56,z=Math.sin(a)*56;cyl(x,0,z,4,24,0x52658e,10);cone(x,24,z,6,16,0x7d9bc5,8);}cyl(0,0,0,10,68,0x53658f,14);cone(0,68,0,15,50,0x74dcff,8);const core=new T.PointLight(0x4be4ff,60,220);core.position.set(0,88,0);scene.add(core);
 const cloudMat=new T.MeshStandardMaterial({color:0xf1f6ff,roughness:1,transparent:true,opacity:.54,depthWrite:false});
 for(let i=0;i<34;i++){const cloud=new T.Group(),x=(Math.sin(i*8.17)*.5+.5)*1250-625,z=(Math.cos(i*4.31)*.5+.5)*1000-500,y=78+(i%5)*10;for(let k=0;k<4;k++){const puff=new T.Mesh(new T.SphereGeometry(9+(k%2)*4,10,8),cloudMat);puff.position.set((k-1.5)*8,(k%2)*3,Math.sin(k)*4);puff.scale.y=.48;cloud.add(puff)}cloud.position.set(x,y,z);scene.add(cloud)}
 for(let i=0;i<22;i++){const x=Math.sin(i*7.2)*560,z=Math.cos(i*3.1)*520,h=28+(i%6)*17,sp=new T.Mesh(new T.ConeGeometry(8+(i%3)*3,h,6),mat(i%2?0x6a83a4:0x8b9db6,.88,.1));sp.position.set(x,h*.5-2,z);scene.add(sp)}
