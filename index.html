@@ -62,8 +62,8 @@ if(!window.THREE){$('startNote').textContent='تعذر تحميل محرك ال�
 const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0x8caac8);scene.fog=new T.FogExp2(0x91abc5,.00043);
 const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1800);
 const isMobile=matchMedia('(pointer: coarse)').matches||innerWidth<760;
-const renderer=new T.WebGLRenderer({canvas:$('game'),antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.0:1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-scene.add(new T.HemisphereLight(0xd9edff,0x465442,isMobile?1.6:2.05));const sun=new T.DirectionalLight(0xffe9c8,isMobile?2.35:3.15);sun.position.set(-180,280,120);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-470;sun.shadow.camera.right=470;sun.shadow.camera.top=470;sun.shadow.camera.bottom=-470;sun.shadow.bias=-.00018;scene.add(sun);
+const renderer=new T.WebGLRenderer({canvas:$('game'),antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.0:1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+scene.add(new T.HemisphereLight(0xd9edff,0x465442,isMobile?1.6:2.05));const sun=new T.DirectionalLight(0xffe9c8,isMobile?2.35:3.15);sun.position.set(-180,280,120);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-470;sun.shadow.camera.right=470;sun.shadow.camera.top=470;sun.shadow.camera.bottom=-470;sun.shadow.bias=-.00018;scene.add(sun);
 const fill=new T.PointLight(0x4c9dff,isMobile?18:65,isMobile?280:500);fill.position.set(20,95,20);scene.add(fill);
 const mat=(c,r=.8,m=.05,e=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:c,emissiveIntensity:e});
 const waterMat=new T.MeshStandardMaterial({color:0x17618a,roughness:.16,metalness:.16,transparent:false,emissive:0x05283f,emissiveIntensity:.18});
@@ -159,7 +159,7 @@ function npc(x,z,id=0){
  g.userData.phase=id*.71;g.position.set(x,0,z);scene.add(g);return g;
 }
 const npcs=[];for(let i=0;i<(isMobile?7:12);i++){const a=i*2.399,radius=49+(i%4)*8;npcs.push(npc(Math.cos(a)*radius,Math.sin(a)*radius,i));}
-const hero=new T.Group();scene.add(hero);
+const hero=new T.Group();scene.add(hero);const heroContactShadow=new T.Mesh(new T.CircleGeometry(.95,28),new T.MeshBasicMaterial({color:0x0d1725,transparent:true,opacity:.20,depthWrite:false,side:T.DoubleSide}));heroContactShadow.rotation.x=-Math.PI/2;scene.add(heroContactShadow);
 const cape=new T.MeshStandardMaterial({color:0x5b2eb2,roughness:.58,metalness:.08,side:T.DoubleSide,emissive:0x1b0b47,emissiveIntensity:.32}),hm=mat(0x17233f,.48,.32,.06),am=mat(0x8295b7,.31,.72,.12),silver=mat(0xd1e0ef,.24,.78,.12),skin=mat(0xe4bea4,.78,.02),hair=mat(0x171b2c,.34,.18,.05),gold=mat(0xc59a55,.3,.72,.2),glowMat=mat(0x8b7cff,.18,.3,1.5);
 function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 part(hero,new T.CapsuleGeometry(.5,.95,7,12),hm,0,1.55,0,1.02,1,.78);part(hero,new T.SphereGeometry(.30,18,14),skin,0,2.38,.02);part(hero,new T.SphereGeometry(.46,22,18),skin,0,2.76,.045,1,.99,.90);
@@ -235,7 +235,7 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
  const clips=gltf.animations||[];
  importedHero.traverse(node=>{
   if(!node.isMesh)return;
-  node.castShadow=true;node.receiveShadow=true;
+  node.castShadow=!isMobile;node.receiveShadow=!isMobile;
   const mats=Array.isArray(node.material)?node.material:[node.material];
   if(importedHeroIsSkinned&&clips.length){
    // Preserve authored PBR material groups; tune only the cyan-blue ether crystal.
@@ -309,13 +309,13 @@ const ride=new T.Group(),rideWheels=[];scene.add(ride);part(ride,new T.BoxGeomet
 const shards=[];for(let regionIndex=0;regionIndex<R.length;regionIndex++)for(let shardIndex=0;shardIndex<2;shardIndex++){const r=R[regionIndex],a=shardIndex*Math.PI,rad=31+shardIndex*24,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;const m=new T.Mesh(new T.OctahedronGeometry(isMobile?.95:1.15,isMobile?0:1),new T.MeshStandardMaterial({color:0x5ceaff,roughness:.22,metalness:.22,emissive:0x18a6da,emissiveIntensity:1.05}));m.position.set(x,2,z);m.scale.y=1.55;m.castShadow=!isMobile;scene.add(m);shards.push(m);}
 const gates=[];R.forEach((r,i)=>{const g=new T.Group();g.position.set(r.x+r.rx*.54,0,r.z);const tor=new T.Mesh(new T.TorusGeometry(5,.42,12,48),new T.MeshStandardMaterial({color:[0x6beaff,0xe8d28f,0x55cfff,0x72e6a2,0xf3bd78,0xb8a2ff,0x88dfff][i],emissive:0x3a9fd1,emissiveIntensity:1.2,metalness:.3,roughness:.22}));tor.position.y=6;g.add(tor);const pl=new T.PointLight(0x60dfff,isMobile?5:15,isMobile?18:34);pl.position.y=6;g.add(pl);scene.add(g);gates.push(g);});
 const fallbackWorld=new T.Group();fallbackWorld.name='ProceduralWorldFallback';
-const essentialNodes=new Set([water,waves,hero,ride,...shards,...gates,...npcs,...skyObjects]);
+const essentialNodes=new Set([water,waves,hero,heroContactShadow,ride,...shards,...gates,...npcs,...skyObjects]);
 for(const child of [...scene.children]){if(!child.isLight&&!essentialNodes.has(child)){scene.remove(child);fallbackWorld.add(child)}}
 scene.add(fallbackWorld);
 let importedWorld=null;
 gltfLoader.load('assets/ether_world.glb',gltf=>{
  importedWorld=gltf.scene;
- importedWorld.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=T.MathUtils.clamp(m.roughness??.7,.16,.94);m.metalness=T.MathUtils.clamp(m.metalness??0,0,.92);m.envMapIntensity=isMobile?1:1.25}})}});
+ importedWorld.traverse(node=>{if(node.isMesh){node.castShadow=!isMobile;node.receiveShadow=!isMobile;const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(m=>{if(m&&'roughness' in m){m.roughness=T.MathUtils.clamp(m.roughness??.7,.16,.94);m.metalness=T.MathUtils.clamp(m.metalness??0,0,.92);m.envMapIntensity=isMobile?1:1.25}})}});
  const importedOcean=importedWorld.getObjectByName('Abyssal_Ocean');if(importedOcean)importedOcean.visible=false;
  // This GLB node is an oversized vertical slab that blocks the capital skyline.
  const badPlaza=importedWorld.getObjectByName('Citadel_Plaza');if(badPlaza)badPlaza.visible=false;
@@ -438,7 +438,7 @@ shards.forEach(s=>{if(s.visible){s.rotation.y+=dt*1.4;s.position.y=2+Math.sin(t*
 if(spellFx){spellFx.t+=dt;spellFx.m.scale.setScalar(1+spellFx.t*15);spellFx.m.material.opacity=Math.max(0,.62-spellFx.t*.45);if(spellFx.t>1.35){scene.remove(spellFx.m);spellFx=null}}
 let nearest=R[0],dist=Infinity;R.forEach(r=>{const d=Math.hypot(r.x-hero.position.x,r.z-hero.position.z);if(d<dist){dist=d;nearest=r}});$('regionText').textContent=nearest.name;$('message').textContent=dist<120?nearest.story:'اتبع الطرق القديمة بين الأقاليم السبعة.';
 if(started&&!questDone&&collected>=3&&dist<75&&nearest.id===target){questDone=true;energy=Math.min(100,energy+25);$('message').textContent='✦ اكتملت مهمتك الشخصية! +25 طاقة';hud();save()}
-const camDist=rideOn?15:11.5,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+5.5+cameraPitch*4,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+1.75,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
+heroContactShadow.position.set(hero.position.x,playerInWater?WATER_SURFACE+.025:.035,hero.position.z);heroContactShadow.material.opacity=grounded?.20:.08;const camDist=rideOn?15:11.5,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+5.5+cameraPitch*4,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+1.75,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
 window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get playerY(){return hero.position.y},get obstacleCount(){return worldObstacles.length},collisionAt(x,z,y=hero.position.y){return isBlockedAt(x,z,y)},movePlayerBy(dx,dz){moveHeroHorizontally(dx,dz)},setPlayerPosition(x,y,z){hero.position.set(x,y,z);verticalVelocity=0;grounded=true;},get windStrength(){return windStrength},get waterSegments(){return waterGeometry.parameters.widthSegments},get heroIsSkinned(){return importedHeroIsSkinned},get heroScale(){return importedHero?importedHero.scale.x:0},get heroJointCount(){const m=importedHero?.getObjectByProperty('isSkinnedMesh',true);return m?.skeleton?.bones?.length||0},get heroAnimationClips(){return Object.keys(heroClipActions)},get heroRigReady(){return importedHeroIsSkinned?['idle','walk','run','jump','swim','cast'].every(n=>!!heroClipActions[n]):!!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
 hero.position.set(0,0,0);frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{const old=JSON.parse(localStorage.getItem('ether-v2')||'null');if(old&&old.path)$('startNote').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للمتابعة من آخر موقع.'}catch(e){}
