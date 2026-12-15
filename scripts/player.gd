@@ -39,7 +39,7 @@ func _ready() -> void:
 	_update_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag and event.position.x > get_viewport_rect().size.x * 0.38:
+	if event is InputEventScreenDrag and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 		_look_yaw -= event.relative.x * camera_sensitivity
 		_look_pitch = clampf(_look_pitch - event.relative.y * camera_sensitivity, -0.72, 0.20)
 		_update_camera()
@@ -196,9 +196,8 @@ func _build_runic_carriage() -> void:
 	_add_mesh(_mount_visual, BoxMesh.new(), trim_material, Vector3(0, 0.55, 0.97), Vector3(1.55, 0.12, 0.12))
 	_add_mesh(_mount_visual, BoxMesh.new(), trim_material, Vector3(0, 0.55, -0.97), Vector3(1.55, 0.12, 0.12))
 	var crystal := _add_mesh(_mount_visual, SphereMesh.new(), trim_material, Vector3(0, 1.40, -0.36), Vector3(0.40, 0.56, 0.40))
-	crystal.material_override.emission_enabled = true
-	for side in [-1.0, 1.0]:
-		for z in [-0.72, 0.72]:
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-0.72, 0.72]:
 			var wheel := _add_mesh(_mount_visual, TorusMesh.new(), chassis_material, Vector3(side * 0.83, 0.50, z), Vector3(0.48, 0.48, 0.20))
 			wheel.rotation.y = PI * 0.5
 			_wheel_meshes.append(wheel)
