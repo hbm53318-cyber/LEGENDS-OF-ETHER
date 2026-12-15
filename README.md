@@ -1,38 +1,40 @@
-# LEGENDS OF ETHER — World Destiny
+# LEGENDS OF ETHER
 
-An early browser-playable 3D fantasy exploration prototype for Android/mobile and desktop browsers.
+مشروع لعبة عالم مفتوح فانتازي أصلي، بتصميم سينمائي ومناطق كبيرة ومسارات شخصية.
 
-## Run it
-1. Open the repository on GitHub.
-2. Open `index.html` and use the preview / GitHub Pages (when enabled), or download the repository.
-3. The Three.js library is currently loaded from a CDN, so an internet connection is needed.
-4. Choose a destiny path or use the random destiny button, then move with the on-screen controls (or WASD / arrow keys).
+## تجربة نسخة المتصفح
+افتح:
+https://hbm53318-cyber.github.io/LEGENDS-OF-ETHER/
 
-## Current prototype features
-- Three-dimensional fantasy scene with seven named regions.
-- Third-person-follow camera and simple low-poly avatar.
-- Touch movement, keyboard movement, energy crystals, and a visual Ether pulse.
-- Destiny path selection: Light Guardian, Shadow Heir, Storm Wanderer, Spirit Mage.
-- Random path selection and a local browser save seed.
-- Minimap and proximity region labels.
-- Reference art displayed on the start screen.
+التحكم:
+- أزرار الشاشة على الهاتف أو WASD / الأسهم على الكمبيوتر.
+- زر خريطة العالم يعرض أطلس الأقاليم السبعة.
+- اختر أحد مسارات المصير أو اترك الاختيار للصدفة.
+- اجمع الشظايا، أكمل المهمة الشخصية، واستخدم العربة الرونية للتنقل أسرع.
+- التقدم المحلي يُحفظ في المتصفح على الجهاز نفسه.
 
-## Art references
-The two uploaded PNG concept images are kept unchanged in the repository:
-- `file_00000000c4b48210a995656cbe1e81fd.png` — hero concept reference.
-- `file_00000000c5ac8210968df60ee72d3ec6.png` — world / UI concept reference.
+## الأقاليم السبعة
+1. مملكة النور
+2. قمم التنين
+3. بحر البلور
+4. غابة الأرواح
+5. صحراء الرماد
+6. أرخبيل السماء
+7. مدينة الأثير
 
-## Important scope note
-This is a prototype, not a finished commercial game. It does **not** yet include real multiplayer networking, persistent online character identity, a production-scale seamless world, vehicles, full quest/dialogue systems, or an Android APK. Destiny currently affects local prototype visuals and is saved only in the browser's local storage.
+الخريطة المتجهية: `assets/world_map.svg`.
 
-## Planned milestones
-1. **Core gameplay:** character controller, camera, interaction and collision polish.
-2. **World building:** region-specific terrain, landmarks, routes and quest locations.
-3. **Personal destiny system:** authored branching quest state, seeded events, player-choice tracking.
-4. **Multiplayer foundation:** server-authoritative player state, accounts, matchmaking and privacy/safety design.
-5. **Android packaging:** performance tuning and build pipeline (Unity/Unreal or a native wrapper decision).
+## حزمة أصول Godot
+توجد حزمة تطوير منفصلة تحتوي على:
+- `ether_world.glb`: أرض العالم والجزر والمعالم ثلاثية الأبعاد.
+- `ether_hero.glb`: نموذج بطل فانتازي أولي.
+- `regions/*.glb`: معالم منفصلة للأقاليم.
+- `world_map.png` و`world_map.svg`: خريطة العالم.
+- مشروع بداية Godot 4 وملفات سكربت ومشهد.
 
-## Repository layout
-- `index.html` — current browser prototype.
-- `LEGENDS_OF_ETHER_WORLD_DESTINY_Prototype.zip` — earlier prototype archive.
-- `*.png` — user-uploaded concept references.
+المحرك المستهدف: Godot 4.8. نزّل المحرك من الموقع الرسمي: https://godotengine.org/download/
+
+## حالة التطوير
+هذه نسخة تجريبية قابلة للعب والاستكشاف، وليست لعبة AAA نهائية أو APK. نموذج المتصفح يستخدم Three.js، والحزمة المنفصلة توفر مشروع بداية لمحرك Godot. النموذج الثلاثي الأبعاد للبطل ثابت ويحتاج لاحقًا إلى هيكل عظام وحركات احترافية. اللعب الجماعي الحقيقي وحسابات اللاعبين ومزامنة المصائر عبر الخادم لم تُنفّذ بعد.
+
+نستهدف تطوير تجربة عالم مفتوح أصلية: منظور ثالث، مناطق واسعة، استكشاف، مهام متفرعة، مركبة خيالية، وشخصية لها مسار خاص. لا نستخدم ملفات GTA أو أصولها.
