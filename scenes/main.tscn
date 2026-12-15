@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/world.gd" id="2_world"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="PackedScene" path="res://assets/ether_world.glb" id="4_world_model"]
+[ext_resource type="PackedScene" path="res://assets/ether_hero.glb" id="5_hero_model"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.02, 0.045, 0.085, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.67, 0.85, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+
+[sub_resource type="CapsuleShape3D" id="Capsule_player"]
+radius = 0.55
+height = 2.0
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 160.0
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2_world")
+
+[node name="WorldModel" parent="World" instance=ExtResource("4_world_model")]
+position = Vector3(0, -2, 0)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 2.2, 0)
+script = ExtResource("3_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("Capsule_player")
+
+[node name="HeroModel" parent="Player" instance=ExtResource("5_hero_model")]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 2.0, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+spring_length = 8.5
+margin = 0.25
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+fov = 72.0

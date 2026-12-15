@@ -1,0 +1,19 @@
+{
+  "world": "LEGENDS OF ETHER",
+  "version": "0.3",
+  "engine": "Godot 4.x",
+  "regions": [
+    {"id": 0, "name": "مملكة النور", "english": "Light Kingdom", "landmark": "Golden castle"},
+    {"id": 1, "name": "قمم التنين", "english": "Dragon Peaks", "landmark": "Snow-capped mountain range"},
+    {"id": 2, "name": "بحر البلور", "english": "Crystal Sea", "landmark": "Glowing crystal spires"},
+    {"id": 3, "name": "غابة الأرواح", "english": "Spirit Forest", "landmark": "Giant spirit tree"},
+    {"id": 4, "name": "صحراء الرماد", "english": "Ashen Desert", "landmark": "Sandstone temple"},
+    {"id": 5, "name": "أرخبيل السماء", "english": "Sky Archipelago", "landmark": "Floating islands"},
+    {"id": 6, "name": "مدينة الأثير", "english": "Ether City", "landmark": "Central citadel"}
+  ],
+  "progression": {
+    "paths": ["حارس النور", "وارث الظلال", "رحّال العواصف", "ساحر الأرواح"],
+    "shared_world_personal_story": true,
+    "networked_multiplayer": "planned_not_implemented"
+  }
+}

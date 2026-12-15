@@ -1,0 +1,11 @@
+path,kind,description,status
+project.godot,engine-project,Godot project configuration,added
+scenes/main.tscn,scene,Main world scene and player camera,added
+scripts/main.gd,script,UI path selection map quests and local save,added
+scripts/player.gd,script,Third-person character controller and ether pulse,added
+scripts/world.gd,script,Seven regional island landmarks and collectible shards,added
+assets/ether_world.glb,model,World terrain model,reused existing repository asset
+assets/ether_hero.glb,model,Hero model,reused existing repository asset
+assets/world_map.png,image,World atlas map,reused existing repository image
+assets/world_map.svg,image,Scalable world map,reused existing repository asset
+assets/regions/README.md,documentation,Seven-region landmark notes,added
