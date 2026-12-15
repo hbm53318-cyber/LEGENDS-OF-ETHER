@@ -1,12 +1,7 @@
 extends Node3D
 
 const PATHS := ["حارس النور", "وارث الظلال", "رحّال العواصف", "ساحر الأرواح"]
-const PATH_TARGETS := {
-	"حارس النور": 0,
-	"وارث الظلال": 3,
-	"رحّال العواصف": 1,
-	"ساحر الأرواح": 5
-}
+const PATH_TARGETS := {"حارس النور": 0, "وارث الظلال": 3, "رحّال العواصف": 1, "ساحر الأرواح": 5}
 
 @onready var player: EtherPlayer = $Player
 @onready var world: EtherWorld = $World
@@ -38,7 +33,7 @@ func _process(delta: float) -> void:
 	if current_path.is_empty():
 		return
 	_save_timer += delta
-	if _save_timer >= 8.0:
+	if _save_timer >= 6.0:
 		_save_timer = 0.0
 		_save_progress()
 	_update_region_and_quest()
@@ -77,7 +72,7 @@ func _build_hud() -> void:
 
 	_region_label = Label.new()
 	_region_label.position = Vector2(18, 78)
-	_region_label.size = Vector2(300, 26)
+	_region_label.size = Vector2(330, 26)
 	root.add_child(_region_label)
 
 	_path_label = Label.new()
@@ -93,7 +88,7 @@ func _build_hud() -> void:
 	_quest_label = Label.new()
 	_quest_label.anchor_left = 1.0
 	_quest_label.anchor_right = 1.0
-	_quest_label.offset_left = -340
+	_quest_label.offset_left = -365
 	_quest_label.offset_right = -16
 	_quest_label.offset_top = 48
 	_quest_label.offset_bottom = 112
@@ -106,9 +101,10 @@ func _build_hud() -> void:
 	_message_label.anchor_right = 0.82
 	_message_label.anchor_top = 1.0
 	_message_label.anchor_bottom = 1.0
-	_message_label.offset_top = -36
+	_message_label.offset_top = -44
 	_message_label.offset_bottom = -8
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message_label.add_theme_color_override("font_color", Color(0.82, 0.91, 1.0))
 	root.add_child(_message_label)
 
@@ -116,24 +112,24 @@ func _build_hud() -> void:
 	_add_hold_button(root, "◀", "ui_left", Vector2(12, -118))
 	_add_hold_button(root, "▼", "ui_down", Vector2(68, -118))
 	_add_hold_button(root, "▶", "ui_right", Vector2(124, -118))
-	_add_action_button(root, "قفز", Vector2(-80, -76), _jump)
-	_add_action_button(root, "سحر ✧", Vector2(-160, -76), _cast_magic)
-	_add_action_button(root, "عربة", Vector2(-240, -76), _toggle_mount)
-	_add_action_button(root, "الخريطة", Vector2(16, 116), _show_world_map, Vector2(100, 42))
+	_add_action_button(root, "قفز", Vector2(-82, -76), _jump)
+	_add_action_button(root, "سحر ✧", Vector2(-164, -76), _cast_magic)
+	_add_action_button(root, "عربة", Vector2(-246, -76), _toggle_mount)
+	_add_action_button(root, "الخريطة", Vector2(16, 116), _show_world_map, Vector2(104, 44))
 	_add_action_button(root, "تفاعل", Vector2(-100, -132), _interact, Vector2(84, 48))
 
 func _add_hold_button(parent: Control, text: String, action: String, offset: Vector2) -> void:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(52, 52)
+	button.custom_minimum_size = Vector2(54, 54)
 	button.anchor_left = 0.0
 	button.anchor_right = 0.0
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
 	button.offset_left = offset.x
 	button.offset_top = offset.y
-	button.offset_right = offset.x + 52
-	button.offset_bottom = offset.y + 52
+	button.offset_right = offset.x + 54
+	button.offset_bottom = offset.y + 54
 	parent.add_child(button)
 	button.button_down.connect(func() -> void: Input.action_press(action))
 	button.button_up.connect(func() -> void: Input.action_release(action))
@@ -168,33 +164,29 @@ func _show_path_selection() -> void:
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -210
 	panel.offset_right = 210
-	panel.offset_top = -190
-	panel.offset_bottom = 190
+	panel.offset_top = -205
+	panel.offset_bottom = 205
 	_overlay.add_child(panel)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 9)
 	panel.add_child(column)
-
 	var heading := Label.new()
 	heading.text = "اختر بداية حكايتك"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 25)
 	column.add_child(heading)
-
 	var intro := Label.new()
 	intro.text = "كل مسار يفتح مهمة شخصية مختلفة. أو اترك الصدفة تختار لك."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(intro)
-
 	for path in PATHS:
 		var button := Button.new()
 		button.text = path
 		button.custom_minimum_size = Vector2(0, 46)
 		button.pressed.connect(_choose_path.bind(path))
 		column.add_child(button)
-
 	var random_button := Button.new()
 	random_button.text = "🎲 دع القدر يختار"
 	random_button.custom_minimum_size = Vector2(0, 48)
@@ -222,14 +214,12 @@ func _show_world_map() -> void:
 	_map_overlay.color = Color(0.01, 0.025, 0.06, 0.96)
 	_map_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	get_node("GameUI").add_child(_map_overlay)
-
 	var panel := PanelContainer.new()
 	panel.anchor_left = 0.06
 	panel.anchor_right = 0.94
 	panel.anchor_top = 0.06
 	panel.anchor_bottom = 0.94
 	_map_overlay.add_child(panel)
-
 	var column := VBoxContainer.new()
 	panel.add_child(column)
 	var header := HBoxContainer.new()
@@ -246,7 +236,6 @@ func _show_world_map() -> void:
 		_map_overlay = null
 	)
 	header.add_child(close)
-
 	var map := TextureRect.new()
 	var map_texture := load("res://assets/world_map.png") as Texture2D
 	if map_texture:
@@ -256,9 +245,8 @@ func _show_world_map() -> void:
 	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(map)
-
 	var note := Label.new()
-	note.text = "الأقاليم السبعة: النور • التنين • البلور • الأرواح • الرماد • السماء • مدينة الأثير"
+	note.text = "النور • التنين • البلور • الأرواح • الرماد • السماء • مدينة الأثير"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(note)
 
@@ -291,25 +279,14 @@ func _jump() -> void:
 	Input.action_release("ui_accept")
 
 func _interact() -> void:
-	var nearest := _nearest_region()
-	_message_label.text = EtherWorld.REGION_STORIES[nearest] + " — اقترب أكثر لاكتشاف أسرارها."
-
-func _nearest_region() -> int:
-	var best_index := 0
-	var best_distance := INF
-	for index in range(EtherWorld.REGION_POSITIONS.size()):
-		var distance: float = player.global_position.distance_to(EtherWorld.REGION_POSITIONS[index])
-		if distance < best_distance:
-			best_distance = distance
-			best_index = index
-	return best_index
+	_message_label.text = world.get_interaction_text(player.global_position)
 
 func _update_region_and_quest() -> void:
-	var nearest := _nearest_region()
+	var nearest := world.get_nearest_region_index(player.global_position)
 	_region_label.text = "الإقليم الحالي: " + EtherWorld.REGION_NAMES[nearest]
 	if not quest_completed and collected_shards >= 3:
 		var target_position: Vector3 = EtherWorld.REGION_POSITIONS[target_region]
-		if player.global_position.distance_to(target_position) < 72.0:
+		if player.global_position.distance_to(target_position) < 76.0:
 			quest_completed = true
 			energy = mini(100, energy + 25)
 			_message_label.text = "اكتملت مهمتك الشخصية! مكافأة +25 طاقة."
@@ -336,8 +313,7 @@ func _load_progress() -> void:
 		energy = int(config.get_value("player", "energy", 100))
 		collected_shards = int(config.get_value("player", "shards", 0))
 		quest_completed = bool(config.get_value("player", "quest_completed", false))
-		var saved_position: Vector3 = config.get_value("player", "position", Vector3.ZERO)
-		player.global_position = saved_position
+		player.global_position = config.get_value("player", "position", Vector3(0, 2.2, 42))
 
 func _load_progress_for_path(path: String) -> void:
 	var config := ConfigFile.new()
@@ -346,12 +322,12 @@ func _load_progress_for_path(path: String) -> void:
 		energy = int(config.get_value("player", "energy", 100))
 		collected_shards = int(config.get_value("player", "shards", 0))
 		quest_completed = bool(config.get_value("player", "quest_completed", false))
-		player.global_position = config.get_value("player", "position", Vector3(0, 2.2, 0))
+		player.global_position = config.get_value("player", "position", Vector3(0, 2.2, 42))
 	else:
 		energy = 100
 		collected_shards = 0
 		quest_completed = false
-		player.global_position = Vector3(0, 2.2, 0)
+		player.global_position = Vector3(0, 2.2, 42)
 
 func _save_progress() -> void:
 	var config := ConfigFile.new()

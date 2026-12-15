@@ -1,35 +1,29 @@
-# LEGENDS OF ETHER
+# LEGENDS OF ETHER — Seven Realms
 
-مشروع لعبة عالم مفتوح فانتازي أصلي، بمنظور الشخص الثالث، أقاليم أسطورية، ومصائر شخصية.
+An original fantasy open-world project. The current project has a Godot 4.8 starter build and a separate browser prototype.
 
-## تجربة المتصفح
-افتح [نسخة المتصفح](https://hbm53318-cyber.github.io/LEGENDS-OF-ETHER/) من الهاتف أو الكمبيوتر. النسخة تستخدم Three.js وتعمل من خلال GitHub Pages.
+## Godot project (root)
+- `project.godot`: Godot 4.8 project configuration.
+- `scenes/main.tscn`: main scene, environment, player capsule and third-person spring-arm camera.
+- `scripts/main.gd`: destiny choice, HUD, map, quests, saving and player interaction.
+- `scripts/player.gd`: custom procedural hero, walk/run/jump motion, camera look, ether pulse and drivable runic carriage.
+- `scripts/world.gd`: seven regions, bridges, biome landmarks, a city district, market stalls, fountain, lanterns, gardens, NPCs, ambient carriage traffic and collectibles.
+- `scripts/npc.gd`: named city residents with simple wandering and idle/walk animation.
+- `scripts/traffic.gd`: autonomous rune carriages following the city ring road.
+- `assets/regions/*.glb`: separate starter landmark models.
 
-## مشروع Godot
-أصبح مشروع Godot في جذر المستودع:
-- `project.godot` — ملف المشروع.
-- `scenes/main.tscn` — المشهد الرئيسي.
-- `scripts/main.gd` — القوائم، التحكم، مسارات المصير، المهام، الخريطة والحفظ.
-- `scripts/player.gd` — حركة منظور ثالث، القفز، نبضة الأثير والعربة الرونية.
-- `scripts/world.gd` — بناء الأقاليم السبعة والجزر والمعالم والشظايا.
-- `assets/ether_world.glb` و`assets/ether_hero.glb` — نماذج العالم والبطل.
-- `assets/world_map.png` و`assets/world_map.svg` — أطلس العالم.
+## Controls
+- Arrow keys / WASD: move.
+- Shift: run.
+- Space / Enter: jump.
+- Touch buttons: movement, jump, magic, mount, interaction and world map.
+- Drag on the right side of the screen: rotate third-person camera.
+- Runic carriage: faster travel.
 
-### فتح المشروع
-1. نزّل Godot 4.x من https://godotengine.org/download/
-2. نزّل المستودع من Code → Download ZIP أو استنسخه على الكمبيوتر.
-3. افتح Godot Project Manager واختر Import.
-4. حدّد ملف `project.godot` الموجود في جذر المجلد.
-5. افتح المشروع واضغط F6 أو F5 للتشغيل.
+## Open in Godot
+Use Godot Engine 4.8 stable. Import the repository root folder (the one containing `project.godot`) through Project Manager. The included workflow validates import and starts the project headlessly on GitHub Actions.
 
-### التحكم
-- الأسهم أو WASD: الحركة.
-- Space / Enter: قفز.
-- أزرار اللمس على الشاشة: حركة، قفز، سحر، عربة، تفاعل وخريطة.
-- اسحب في الجهة اليمنى من الشاشة لتدوير الكاميرا على شاشة اللمس.
+Download Godot 4.8: https://godotengine.org/download/archive/4.8-stable/
 
-### نظام المصير
-أربع بدايات: حارس النور، وارث الظلال، رحّال العواصف، ساحر الأرواح. لكل مسار هدف مهمة مختلف، والاختيار العشوائي متاح. تُحفظ الطاقة والمسار والشظايا والموقع محليًا في ملف الحفظ الخاص باللعبة.
-
-## حالة التطوير بوضوح
-الموجود الآن نموذج لعب قابل للتطوير، وليس إصدار AAA نهائيًا أو APK جاهزًا. الخادم الجماعي، مزامنة اللاعبين، أنيميشن البطل الاحترافي، تصادمات كل تفاصيل التضاريس، المركبات النهائية، والحوارات السينمائية ما زالت مراحل قادمة. الأصول الحالية blockout/placeholder فني قابل للاستبدال، وليست أصول GTA.
+## Scope and quality notes
+This is a much larger prototype blockout, not a finished AAA release. The hero and NPCs are procedural placeholder meshes with simple limb animation; final quality still needs professionally authored/rigged models, motion capture or polished animations, PBR textures, terrain sculpting, sound, profiling on real Android devices, and extensive QA. Networked multiplayer and server-persisted destiny are not implemented yet.
