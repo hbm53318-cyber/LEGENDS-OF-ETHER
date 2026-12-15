@@ -76,10 +76,11 @@ func _build_visual(tint: Color) -> void:
 	_arm_r = _make_limb(Vector3(0.55, 1.68, 0), robe)
 	_leg_l = _make_limb(Vector3(-0.22, 0.48, 0), trim)
 	_leg_r = _make_limb(Vector3(0.22, 0.48, 0), trim)
-	var marker := _add_mesh(SphereMesh.new(), trim, Vector3(0, 2.62, 0), Vector3(0.09, 0.09, 0.09))
-	marker.material_override.emission_enabled = true
-	marker.material_override.emission = tint
-	marker.material_override.emission_energy_multiplier = 0.7
+	var marker_material := _material(tint.lightened(0.35), 0.35, 0.15)
+	marker_material.emission_enabled = true
+	marker_material.emission = tint
+	marker_material.emission_energy_multiplier = 0.7
+	_add_mesh(SphereMesh.new(), marker_material, Vector3(0, 2.62, 0), Vector3(0.09, 0.09, 0.09))
 
 func _make_limb(at: Vector3, material: Material) -> Node3D:
 	var pivot := Node3D.new()
