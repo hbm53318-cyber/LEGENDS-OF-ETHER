@@ -57,7 +57,7 @@ const { chromium } = require("playwright");
     }));
     const requiredClips = ["idle","walk","run","jump","swim","cast"];
     if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 60 || !profile.rigReady ||
-        !profile.skinned || profile.jointCount < 20 || profile.scale < 0.47 || profile.scale > 0.49 ||
+        !profile.skinned || profile.jointCount < 20 || profile.scale < 4.7 || profile.scale > 4.9 ||
         profile.waterSegments < 60 || !Number.isFinite(profile.windStrength) ||
         requiredClips.some(name => !profile.clips.includes(name))) {
       throw new Error("Mobile skinned hero/environment profile is not active: " + JSON.stringify(profile));
