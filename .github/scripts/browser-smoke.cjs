@@ -28,10 +28,16 @@ const { chromium } = require("playwright");
       mobile: window.__ETHER_DEBUG.mobileProfile,
       pixelRatio: window.__ETHER_DEBUG.renderPixelRatio,
       fpsCap: window.__ETHER_DEBUG.maxRenderFps,
-      rigReady: window.__ETHER_DEBUG.heroRigReady
+      rigReady: window.__ETHER_DEBUG.heroRigReady,
+      cloakTint: window.__ETHER_DEBUG.cloakTint,
+      waterSegments: window.__ETHER_DEBUG.waterSegments,
+      limbAssemblyCounts: window.__ETHER_DEBUG.limbAssemblyCounts,
+      windStrength: window.__ETHER_DEBUG.windStrength
     }));
-    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 60 || !profile.rigReady) {
-      throw new Error("Mobile performance profile is not active: " + JSON.stringify(profile));
+    if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 60 || !profile.rigReady ||
+        profile.cloakTint !== 0x54259a || profile.waterSegments < 60 ||
+        profile.limbAssemblyCounts.some(count => count < 2) || !Number.isFinite(profile.windStrength)) {
+      throw new Error("Mobile hero/environment profile is not active: " + JSON.stringify(profile));
     }
 
     await page.locator("#spell").click();
@@ -92,7 +98,7 @@ const { chromium } = require("playwright");
     await page.locator("#closeMap").click();
 
     if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
-    console.log("Mobile browser smoke test passed: mobile render profile, imported animated hero/world, mobile rendering, destiny, spell, jump, sprint, joystick movement, keyboard movement, camera drag, carriage and map.");
+    console.log("Mobile browser smoke test passed: connected anime hero assemblies, purple cloak materials, segmented moving water, wind system, mobile render profile, imported world, destiny, spell, jump, sprint, joystick movement, keyboard movement, camera drag, carriage and map.");
     await page.screenshot({ path: "/tmp/ether-mobile-smoke.png", fullPage: true });
   } finally {
     await browser.close();
