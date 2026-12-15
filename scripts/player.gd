@@ -26,6 +26,7 @@ var _look_pitch: float = -0.16
 var _walk_clock: float = 0.0
 var _wheel_meshes: Array[MeshInstance3D] = []
 var _body_material: StandardMaterial3D
+var _animation_player: AnimationPlayer
 
 func _ready() -> void:
 	add_to_group("player")
@@ -117,6 +118,16 @@ func _build_hero() -> void:
 	if imported_model:
 		_hero_model = imported_model
 		_hero_model.visible = true
+		_animation_player = _hero_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if _animation_player and not _animation_player.get_animation_list().is_empty():
+			var animated_aura := OmniLight3D.new()
+			animated_aura.light_color = Color(0.46, 0.30, 1.0)
+			animated_aura.light_energy = 1.1
+			animated_aura.omni_range = 6.5
+			animated_aura.position = Vector3(0, 2.0, 0.35)
+			_hero_model.add_child(animated_aura)
+			_play_imported_animation("idle")
+			return
 		_left_arm = _make_model_pivot(_hero_model, ["Shoulder_-1", "Arm_-1", "Gauntlet_-1"], Vector3(-0.82, 2.58, 0.0), "LeftArm")
 		_right_arm = _make_model_pivot(_hero_model, ["Shoulder_1", "Arm_1", "Gauntlet_1"], Vector3(0.82, 2.58, 0.0), "RightArm")
 		_left_leg = _make_model_pivot(_hero_model, ["Leg_-1", "KneeArmor_-1", "Boot_-1"], Vector3(-0.38, 1.48, 0.0), "LeftLeg")
@@ -189,8 +200,40 @@ func _add_mesh(parent: Node3D, mesh: Mesh, material: Material, at: Vector3, scal
 	parent.add_child(instance)
 	return instance
 
+func _play_imported_animation(mode: String) -> void:
+	if not _animation_player:
+		return
+	var clips := _animation_player.get_animation_list()
+	var terms: Array = ["idle", "stand", "breath"]
+	match mode:
+		"walk": terms = ["walk"]
+		"run": terms = ["run", "sprint"]
+		"jump": terms = ["jump", "fall"]
+	var chosen := ""
+	for clip: StringName in clips:
+		var lowered := String(clip).to_lower()
+		for term: String in terms:
+			if lowered.contains(term):
+				chosen = String(clip)
+				break
+		if not chosen.is_empty():
+			break
+	if chosen.is_empty() and mode == "run":
+		return _play_imported_animation("walk")
+	if chosen.is_empty() and mode == "jump":
+		return _play_imported_animation("idle")
+	if chosen.is_empty() and mode == "idle" and not clips.is_empty():
+		chosen = String(clips[0])
+	if not chosen.is_empty() and _animation_player.current_animation != chosen:
+		_animation_player.play(chosen, 0.18)
+
 func _animate_character(delta: float, moving: bool) -> void:
 	if not _hero_model or is_mounted:
+		return
+	if _animation_player and not _animation_player.get_animation_list().is_empty():
+		var imported_speed := Vector2(velocity.x, velocity.z).length()
+		var mode := "jump" if not is_on_floor() else ("run" if imported_speed > run_speed * 0.9 else ("walk" if moving else "idle"))
+		_play_imported_animation(mode)
 		return
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	var gait_speed := 0.0
