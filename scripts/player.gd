@@ -31,9 +31,6 @@ func _ready() -> void:
 	add_to_group("player")
 	_camera_pivot = get_node("CameraPivot")
 	_spring_arm = get_node("CameraPivot/SpringArm3D")
-	var imported_model := get_node_or_null("HeroModel")
-	if imported_model:
-		imported_model.visible = false
 	_build_hero()
 	_build_runic_carriage()
 	_update_camera()
@@ -82,6 +79,25 @@ func _process(delta: float) -> void:
 			camera.fov = lerpf(camera.fov, target_fov, delta * 2.5)
 
 func _build_hero() -> void:
+	var imported_model := get_node_or_null("HeroModel") as Node3D
+	if imported_model:
+		_hero_model = imported_model
+		_hero_model.visible = true
+		_left_arm = _hero_model.find_child("Arm_-1", true, false) as Node3D
+		_right_arm = _hero_model.find_child("Arm_1", true, false) as Node3D
+		_left_leg = _hero_model.find_child("Leg_-1", true, false) as Node3D
+		_right_leg = _hero_model.find_child("Leg_1", true, false) as Node3D
+		_left_knee = _hero_model.find_child("KneeArmor_-1", true, false) as Node3D
+		_right_knee = _hero_model.find_child("KneeArmor_1", true, false) as Node3D
+		_cape = _hero_model.find_child("Indigo_Cloak", true, false) as MeshInstance3D
+		var aura := OmniLight3D.new()
+		aura.light_color = Color(0.46, 0.30, 1.0)
+		aura.light_energy = 1.1
+		aura.omni_range = 6.5
+		aura.position = Vector3(0, 2.0, 0.35)
+		_hero_model.add_child(aura)
+		return
+
 	_hero_model = Node3D.new()
 	_hero_model.name = "ProceduralHero"
 	add_child(_hero_model)
