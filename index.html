@@ -177,6 +177,7 @@ while(hero.children.length) fallbackHero.add(hero.children[0]);
 hero.add(fallbackHero);
 const importedHeroParts={};
 let importedHero=null;
+const importedFoliage=[];
 const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHero=gltf.scene;
@@ -225,8 +226,8 @@ gltfLoader.load('assets/ether_world.glb',gltf=>{
  const importedOcean=importedWorld.getObjectByName('Abyssal_Ocean');if(importedOcean)importedOcean.visible=false;
  // This GLB node is an oversized vertical slab that blocks the capital skyline.
  const badPlaza=importedWorld.getObjectByName('Citadel_Plaza');if(badPlaza)badPlaza.visible=false;
- const movingFoliage=[];
- importedWorld.traverse(node=>{if(node.isMesh&&(/WorldTree_Canopy|SpiritCrown|FloatingIsle/.test(node.name||''))){movingFoliage.push({node,base:node.rotation.z,phase:movingFoliage.length*.71})}});
+ importedFoliage.length=0;
+ importedWorld.traverse(node=>{if(node.isMesh&&(/WorldTree_Canopy|SpiritCrown|FloatingIsle/.test(node.name||''))){importedFoliage.push({node,base:node.rotation.z,phase:importedFoliage.length*.71})}});
  scene.add(importedWorld);fallbackWorld.visible=false;window.__ETHER_WORLD_LOADED=true;
 },undefined,error=>{console.warn('World GLB unavailable; using procedural environment.',error);window.__ETHER_WORLD_LOADED=false;});
 function marketStall(x,z,roofColor){
@@ -313,7 +314,7 @@ if(gait>.04){
 if(!grounded){verticalVelocity-=23*dt;hero.position.y+=verticalVelocity*dt;if(hero.position.y<=0){hero.position.y=0;verticalVelocity=0;grounded=true}}else hero.position.y=Math.sin(t*2.2)*.025;
 if(rideOn){ride.position.set(hero.position.x,Math.sin(t*4)*.13,hero.position.z);ride.rotation.y=hero.rotation.y;rideWheels.forEach(w=>w.rotateX(currentSpeed*dt*.22))}
 clouds.forEach(c=>{c.position.x+=windX*windStrength*dt*1.8;c.position.z+=windZ*windStrength*dt*1.8;if(c.position.x>680)c.position.x=-680;if(c.position.x< -680)c.position.x=680;if(c.position.z>570)c.position.z=-570;if(c.position.z< -570)c.position.z=570});
-movingFoliage.forEach(({node,base,phase})=>{node.rotation.z=base+Math.sin(t*.72+phase)*.025+windX*.018*windStrength});
+importedFoliage.forEach(({node,base,phase})=>{node.rotation.z=base+Math.sin(t*.72+phase)*.025+windX*.018*windStrength});
 shards.forEach(s=>{if(s.visible){s.rotation.y+=dt*1.4;s.position.y=2+Math.sin(t*2+s.position.x)*.35;if(s.position.distanceTo(hero.position)<3.6){s.visible=false;collected++;energy=Math.min(100,energy+3);hud();save()}}});gates.forEach(g=>g.rotation.y=Math.sin(t*.7)*.16);npcs.forEach((n,i)=>{n.rotation.y=Math.sin(t*.35+(n.userData.phase||i))*.12;n.position.y=Math.sin(t*2+(n.userData.phase||i))*.035;if(n.userData.leftArm)n.userData.leftArm.rotation.x=Math.sin(t*2.6+(n.userData.phase||i))*.17;if(n.userData.rightArm)n.userData.rightArm.rotation.x=-Math.sin(t*2.6+(n.userData.phase||i))*.17;if(n.userData.leftLeg)n.userData.leftLeg.rotation.x=Math.sin(t*2.6+(n.userData.phase||i))*.07;if(n.userData.rightLeg)n.userData.rightLeg.rotation.x=-Math.sin(t*2.6+(n.userData.phase||i))*.07});waves.rotation.y=t*.002;
 if(spellFx){spellFx.t+=dt;spellFx.m.scale.setScalar(1+spellFx.t*15);spellFx.m.material.opacity=Math.max(0,.62-spellFx.t*.45);if(spellFx.t>1.35){scene.remove(spellFx.m);spellFx=null}}
 let nearest=R[0],dist=Infinity;R.forEach(r=>{const d=Math.hypot(r.x-hero.position.x,r.z-hero.position.z);if(d<dist){dist=d;nearest=r}});$('regionText').textContent=nearest.name;$('message').textContent=dist<120?nearest.story:'اتبع الطرق القديمة بين الأقاليم السبعة.';
