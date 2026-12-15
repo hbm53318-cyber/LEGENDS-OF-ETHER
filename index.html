@@ -180,7 +180,7 @@ hero.add(fallbackHero);
 const importedHeroParts={};
 let importedHero=null,heroMixer=null,heroClipActions={},heroCurrentAction=null,importedHeroIsSkinned=false;
 const importedFoliage=[];
-const PLAYER_RADIUS=6.2;
+const PLAYER_RADIUS=9.3;
 const WATER_SURFACE=-5;
 function registerObstacleBox(bounds,kind='solid',minYOverride=null,maxYOverride=null){
  const pad=kind==='tree'?0:.32;
@@ -210,7 +210,7 @@ function installImportedWorldColliders(root){
  });
 }
 function isBlockedAt(x,z,y=hero.position.y){
- const radius=rideOn?1.35:PLAYER_RADIUS,playerTop=y+27.5;
+ const radius=rideOn?1.35:PLAYER_RADIUS,playerTop=y+41.25;
  for(const obstacle of worldObstacles){
   if(playerTop<obstacle.minY||y>obstacle.maxY)continue;
   if(obstacle.kind==='tree'){
@@ -229,7 +229,7 @@ function moveHeroHorizontally(dx,dz){
 const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHero=gltf.scene;
- importedHero.scale.setScalar(4.8); // Character height and width increased 10x
+ importedHero.scale.setScalar(7.2); // Character height and width increased 15x
  importedHero.position.y=.11;
  importedHeroIsSkinned=!!importedHero.getObjectByProperty('isSkinnedMesh',true);
  const clips=gltf.animations||[];
@@ -438,7 +438,7 @@ shards.forEach(s=>{if(s.visible){s.rotation.y+=dt*1.4;s.position.y=2+Math.sin(t*
 if(spellFx){spellFx.t+=dt;spellFx.m.scale.setScalar(1+spellFx.t*15);spellFx.m.material.opacity=Math.max(0,.62-spellFx.t*.45);if(spellFx.t>1.35){scene.remove(spellFx.m);spellFx=null}}
 let nearest=R[0],dist=Infinity;R.forEach(r=>{const d=Math.hypot(r.x-hero.position.x,r.z-hero.position.z);if(d<dist){dist=d;nearest=r}});$('regionText').textContent=nearest.name;$('message').textContent=dist<120?nearest.story:'اتبع الطرق القديمة بين الأقاليم السبعة.';
 if(started&&!questDone&&collected>=3&&dist<75&&nearest.id===target){questDone=true;energy=Math.min(100,energy+25);$('message').textContent='✦ اكتملت مهمتك الشخصية! +25 طاقة';hud();save()}
-heroContactShadow.position.set(hero.position.x,playerInWater?WATER_SURFACE+.025:.035,hero.position.z);heroContactShadow.material.opacity=grounded?.20:.08;const camDist=rideOn?15:115,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+55+cameraPitch*40,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+17.5,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
+heroContactShadow.position.set(hero.position.x,playerInWater?WATER_SURFACE+.025:.035,hero.position.z);heroContactShadow.material.opacity=grounded?.20:.08;const camDist=rideOn?15:172.5,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+82.5+cameraPitch*60,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+26.25,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
 window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get playerY(){return hero.position.y},get obstacleCount(){return worldObstacles.length},collisionAt(x,z,y=hero.position.y){return isBlockedAt(x,z,y)},movePlayerBy(dx,dz){moveHeroHorizontally(dx,dz)},setPlayerPosition(x,y,z){hero.position.set(x,y,z);verticalVelocity=0;grounded=true;},get windStrength(){return windStrength},get waterSegments(){return waterGeometry.parameters.widthSegments},get heroIsSkinned(){return importedHeroIsSkinned},get heroScale(){return importedHero?importedHero.scale.x:0},get heroJointCount(){const m=importedHero?.getObjectByProperty('isSkinnedMesh',true);return m?.skeleton?.bones?.length||0},get heroAnimationClips(){return Object.keys(heroClipActions)},get heroRigReady(){return importedHeroIsSkinned?['idle','walk','run','jump','swim','cast'].every(n=>!!heroClipActions[n]):!!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
 hero.position.set(0,0,0);frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{const old=JSON.parse(localStorage.getItem('ether-v2')||'null');if(old&&old.path)$('startNote').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للمتابعة من آخر موقع.'}catch(e){}
