@@ -63,6 +63,30 @@ const { chromium } = require("playwright");
       throw new Error("Mobile skinned hero/environment profile is not active: " + JSON.stringify(profile));
     }
 
+    const worldContacts = await page.evaluate(() => ({
+      count: window.__ETHER_DEBUG.obstacleCount,
+      cityWall: window.__ETHER_DEBUG.collisionAt(84, 0, 0),
+      forestTree: window.__ETHER_DEBUG.collisionAt(-295, 65, 0)
+    }));
+    if (worldContacts.count < 20 || !worldContacts.cityWall || !worldContacts.forestTree) {
+      throw new Error("Imported world obstacle collision is missing: " + JSON.stringify(worldContacts));
+    }
+    await page.evaluate(() => {
+      window.__ETHER_DEBUG.setPlayerPosition(68, 0, 0);
+      window.__ETHER_DEBUG.movePlayerBy(12, 0);
+    });
+    const blockedPosition = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition);
+    if (blockedPosition[0] >= 72) {
+      throw new Error("Hero crossed the city wall collider: " + JSON.stringify(blockedPosition));
+    }
+    await page.evaluate(() => window.__ETHER_DEBUG.setPlayerPosition(160, 0, 0));
+    await page.waitForFunction(
+      () => window.__ETHER_DEBUG.inWater && window.__ETHER_DEBUG.playerY < -3.8,
+      null,
+      { timeout: 8000 }
+    );
+    await page.evaluate(() => window.__ETHER_DEBUG.setPlayerPosition(0, 0, 0));
+
     await page.locator("#spell").click();
     const energy = await page.locator("#energyText").innerText();
     if (!energy.includes("85")) throw new Error("Ether spell did not spend 15 energy: " + energy);
