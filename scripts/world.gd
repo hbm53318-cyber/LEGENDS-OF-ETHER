@@ -30,12 +30,20 @@ var _npcs: Array[EtherNPC] = []
 
 func _ready() -> void:
 	randomize()
-	_build_ocean()
-	_build_region_islands()
-	_build_bridges()
-	_build_region_landmarks()
-	_build_city()
-	_build_biome_details()
+	var imported_world := get_node_or_null("WorldModel") as Node3D
+	var use_imported_art := imported_world != null and imported_world.visible
+	if use_imported_art:
+		# The GLB already contains the ocean, islands, landmarks and city.
+		# Keep only gameplay collision here; do not draw a second copy.
+		_build_region_islands(false)
+		_build_bridges(false)
+	else:
+		_build_ocean()
+		_build_region_islands(true)
+		_build_bridges(true)
+		_build_region_landmarks()
+		_build_city()
+		_build_biome_details()
 	_build_npcs()
 	_build_city_traffic()
 	_build_shards()
@@ -69,26 +77,28 @@ void fragment() {
 	ocean.material_override = material
 	add_child(ocean)
 
-func _build_region_islands() -> void:
+func _build_region_islands(build_visuals: bool = true) -> void:
 	for index in range(REGION_POSITIONS.size()):
 		var radius := 150.0 if index == 6 else 132.0
-		var island := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = radius
-		mesh.bottom_radius = radius + 13.0
-		mesh.height = 10.0
-		mesh.radial_segments = 96
-		island.mesh = mesh
-		island.position = REGION_POSITIONS[index] + Vector3(0, -5.0, 0)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = REGION_COLORS[index].darkened(0.12)
-		material.roughness = 0.94
-		island.material_override = material
-		island.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(island)
+		var island_position: Vector3 = REGION_POSITIONS[index] + Vector3(0, -5.0, 0)
+		if build_visuals:
+			var island := MeshInstance3D.new()
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = radius
+			mesh.bottom_radius = radius + 13.0
+			mesh.height = 10.0
+			mesh.radial_segments = 96
+			island.mesh = mesh
+			island.position = island_position
+			var material := StandardMaterial3D.new()
+			material.albedo_color = REGION_COLORS[index].darkened(0.12)
+			material.roughness = 0.94
+			island.material_override = material
+			island.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			add_child(island)
 
 		var body := StaticBody3D.new()
-		body.position = island.position
+		body.position = island_position
 		var collision := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
 		shape.radius = radius
@@ -97,15 +107,16 @@ func _build_region_islands() -> void:
 		body.add_child(collision)
 		add_child(body)
 
-		var label := Label3D.new()
-		label.text = REGION_NAMES[index]
-		label.font_size = 42
-		label.outline_size = 8
-		label.modulate = Color(0.9, 0.96, 1.0)
-		label.position = REGION_POSITIONS[index] + Vector3(0, 34, 0)
-		add_child(label)
+		if build_visuals:
+			var label := Label3D.new()
+			label.text = REGION_NAMES[index]
+			label.font_size = 42
+			label.outline_size = 8
+			label.modulate = Color(0.9, 0.96, 1.0)
+			label.position = REGION_POSITIONS[index] + Vector3(0, 34, 0)
+			add_child(label)
 
-func _build_bridges() -> void:
+func _build_bridges(build_visuals: bool = true) -> void:
 	for index in range(6):
 		var start := REGION_POSITIONS[6] + Vector3(0, 1.0, 0)
 		var finish := REGION_POSITIONS[index] + Vector3(0, 1.0, 0)
@@ -116,31 +127,35 @@ func _build_bridges() -> void:
 			var t := (float(segment) + 0.5) / float(maxi(segments, 1))
 			var point := start.lerp(finish, t)
 			point.y += sin(t * PI) * 3.5
-			var slab := MeshInstance3D.new()
-			var mesh := BoxMesh.new()
-			mesh.size = Vector3(8.5, 1.0, 11.5)
-			slab.mesh = mesh
-			slab.position = point
-			slab.rotation.y = atan2(delta.x, delta.z)
-			slab.material_override = _material(Color(0.32, 0.48, 0.62))
-			add_child(slab)
+			var bridge_rotation := atan2(delta.x, delta.z)
+			var bridge_size := Vector3(8.5, 1.0, 11.5)
+			if build_visuals:
+				var slab := MeshInstance3D.new()
+				var mesh := BoxMesh.new()
+				mesh.size = bridge_size
+				slab.mesh = mesh
+				slab.position = point
+				slab.rotation.y = bridge_rotation
+				slab.material_override = _material(Color(0.32, 0.48, 0.62))
+				add_child(slab)
 			var bridge_body := StaticBody3D.new()
 			bridge_body.position = point
-			bridge_body.rotation.y = atan2(delta.x, delta.z)
+			bridge_body.rotation.y = bridge_rotation
 			var bridge_collision := CollisionShape3D.new()
 			var bridge_shape := BoxShape3D.new()
-			bridge_shape.size = mesh.size
+			bridge_shape.size = bridge_size
 			bridge_collision.shape = bridge_shape
 			bridge_body.add_child(bridge_collision)
 			add_child(bridge_body)
-			var glow := MeshInstance3D.new()
-			var strip := BoxMesh.new()
-			strip.size = Vector3(0.16, 0.12, 10.0)
-			glow.mesh = strip
-			glow.position = point + Vector3(0, 0.62, 0)
-			glow.rotation.y = slab.rotation.y
-			glow.material_override = _material(Color(0.22, 0.72, 0.95), true)
-			add_child(glow)
+			if build_visuals:
+				var glow := MeshInstance3D.new()
+				var strip := BoxMesh.new()
+				strip.size = Vector3(0.16, 0.12, 10.0)
+				glow.mesh = strip
+				glow.position = point + Vector3(0, 0.62, 0)
+				glow.rotation.y = bridge_rotation
+				glow.material_override = _material(Color(0.22, 0.72, 0.95), true)
+				add_child(glow)
 
 func _build_region_landmarks() -> void:
 	for index in range(REGION_POSITIONS.size()):
@@ -348,7 +363,7 @@ func _build_city_traffic() -> void:
 
 func _build_shards() -> void:
 	for region_id in range(REGION_POSITIONS.size()):
-		for shard_index in range(8):
+		for shard_index in range(3):
 			var angle := float(shard_index) * TAU / 8.0
 			var radius := 32.0 + float(shard_index % 3) * 22.0
 			var point := REGION_POSITIONS[region_id] + Vector3(cos(angle)*radius, 3.2, sin(angle)*radius)
