@@ -62,12 +62,15 @@ const { chromium } = require("playwright");
     if (!(await page.locator("#ride").innerText()).includes("ترجّل")) throw new Error("Rune carriage did not mount");
     await page.locator("#ride").click();
 
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
     const before = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
-    await page.keyboard.down("ArrowUp");
+    await page.keyboard.down("w");
     await page.waitForTimeout(500);
-    await page.keyboard.up("ArrowUp");
+    const keyboardHeld = await page.evaluate(() => window.__ETHER_DEBUG.keyboardUp);
+    await page.keyboard.up("w");
     const after = await page.evaluate(() => window.__ETHER_DEBUG.playerPosition[2]);
-    if (after >= before - 1) throw new Error("Keyboard movement did not move the hero forward");
+    if (!keyboardHeld) throw new Error("WASD keydown was not registered");
+    if (after >= before - 1) throw new Error("WASD movement did not move the hero forward");
 
     const yawBefore = await page.evaluate(() => window.__ETHER_DEBUG.cameraYaw);
     await page.mouse.move(320, 420);
