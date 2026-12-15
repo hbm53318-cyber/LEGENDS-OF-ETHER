@@ -14,7 +14,7 @@ var _camera_pivot: Node3D
 var _spring_arm: SpringArm3D
 var _hero_model: Node3D
 var _mount_visual: Node3D
-var _cape: MeshInstance3D
+var _cape: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
 var _left_leg: Node3D
@@ -78,18 +78,32 @@ func _process(delta: float) -> void:
 		if camera:
 			camera.fov = lerpf(camera.fov, target_fov, delta * 2.5)
 
+func _make_model_pivot(model: Node3D, node_name: String, pivot_position: Vector3) -> Node3D:
+	var mesh_node := model.find_child(node_name, true, false) as MeshInstance3D
+	if mesh_node == null:
+		return null
+	var old_parent := mesh_node.get_parent()
+	old_parent.remove_child(mesh_node)
+	var pivot := Node3D.new()
+	pivot.name = "Animated_" + node_name
+	pivot.position = pivot_position
+	model.add_child(pivot)
+	mesh_node.position = -pivot_position
+	pivot.add_child(mesh_node)
+	return pivot
+
 func _build_hero() -> void:
 	var imported_model := get_node_or_null("HeroModel") as Node3D
 	if imported_model:
 		_hero_model = imported_model
 		_hero_model.visible = true
-		_left_arm = _hero_model.find_child("Arm_-1", true, false) as Node3D
-		_right_arm = _hero_model.find_child("Arm_1", true, false) as Node3D
-		_left_leg = _hero_model.find_child("Leg_-1", true, false) as Node3D
-		_right_leg = _hero_model.find_child("Leg_1", true, false) as Node3D
-		_left_knee = _hero_model.find_child("KneeArmor_-1", true, false) as Node3D
-		_right_knee = _hero_model.find_child("KneeArmor_1", true, false) as Node3D
-		_cape = _hero_model.find_child("Indigo_Cloak", true, false) as MeshInstance3D
+		_left_arm = _make_model_pivot(_hero_model, "Arm_-1", Vector3(-0.96, 1.58, 0.04))
+		_right_arm = _make_model_pivot(_hero_model, "Arm_1", Vector3(0.96, 1.58, 0.04))
+		_left_leg = _make_model_pivot(_hero_model, "Leg_-1", Vector3(-0.38, 0.95, 0.0))
+		_right_leg = _make_model_pivot(_hero_model, "Leg_1", Vector3(0.38, 0.95, 0.0))
+		_left_knee = _make_model_pivot(_hero_model, "KneeArmor_-1", Vector3(-0.38, 1.22, 0.20))
+		_right_knee = _make_model_pivot(_hero_model, "KneeArmor_1", Vector3(0.38, 1.22, 0.20))
+		_cape = _make_model_pivot(_hero_model, "Indigo_Cloak", Vector3(0.0, 2.55, -1.65))
 		var aura := OmniLight3D.new()
 		aura.light_color = Color(0.46, 0.30, 1.0)
 		aura.light_energy = 1.1
