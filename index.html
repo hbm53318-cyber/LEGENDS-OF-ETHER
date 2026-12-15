@@ -176,33 +176,51 @@ const fallbackHero=new T.Group();
 while(hero.children.length) fallbackHero.add(hero.children[0]);
 hero.add(fallbackHero);
 const importedHeroParts={};
-let importedHero=null,heroMixer=null,heroClipActions={},heroCurrentAction=null;
+let importedHero=null,heroMixer=null,heroClipActions={},heroCurrentAction=null,importedHeroIsSkinned=false;
 const importedFoliage=[];
 const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/ether_hero.glb',gltf=>{
  importedHero=gltf.scene;
- importedHero.scale.setScalar(.72);
- importedHero.traverse(node=>{if(node.isMesh){
+ importedHero.scale.setScalar(.48);
+ importedHero.position.y=.11;
+ importedHeroIsSkinned=!!importedHero.getObjectByProperty('isSkinnedMesh',true);
+ const clips=gltf.animations||[];
+ importedHero.traverse(node=>{
+  if(!node.isMesh)return;
   node.castShadow=!isMobile;node.receiveShadow=!isMobile;
-  const name=node.name||'';
-  let color=0x27324a,roughness=.52,metalness=.18,emissive=0x000000,emissiveIntensity=0;
-  if(name==='Indigo_Cloak'){color=0x54259a;roughness=.72;metalness=.04;emissive=0x16072e;emissiveIntensity=.22}
-  else if(/Face|Neck/.test(name)){color=0xdab59a;roughness=.82;metalness=0}
-  else if(/Hair/.test(name)){color=0x171827;roughness=.42;metalness=.06}
-  else if(/ChestCrystal|StaffCrystal/.test(name)){color=0x9b70ff;roughness=.18;metalness=.24;emissive=0x6636e8;emissiveIntensity=1.15}
-  else if(/RuneStaff/.test(name)){color=0x46334f;roughness=.38;metalness=.55}
-  else if(/Chestplate|Shoulder|Arm_|Gauntlet|KneeArmor/.test(name)){color=0xb5c7dc;roughness=.3;metalness=.72}
-  else if(/Boot_/.test(name)){color=0x303a55;roughness=.46;metalness=.38}
-  else if(/Leg_/.test(name)){color=0x35425f;roughness=.48;metalness=.35}
-  else if(name==='Torso'){color=0x302347;roughness=.66;metalness=.12}
-  node.material=new T.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity,flatShading:false});
- }});
+  const mats=Array.isArray(node.material)?node.material:[node.material];
+  if(importedHeroIsSkinned&&clips.length){
+   // Preserve authored PBR material groups; tune only the cyan-blue ether crystal.
+   for(const material of mats){
+    if(!material)continue;
+    if(material.name==='Violet Ether Crystal'){
+     material.color.set(0x55aaff);
+     if(material.emissive)material.emissive.set(0x246fff);
+     material.emissiveIntensity=1.0;
+    }
+    material.needsUpdate=true;
+   }
+  }else{
+   const name=node.name||'';
+   let color=0x27324a,roughness=.52,metalness=.18,emissive=0x000000,emissiveIntensity=0;
+   if(name==='Indigo_Cloak'){color=0x54259a;roughness=.72;metalness=.04;emissive=0x16072e;emissiveIntensity=.22}
+   else if(/Face|Neck/.test(name)){color=0xdab59a;roughness=.82;metalness=0}
+   else if(/Hair/.test(name)){color=0x171827;roughness=.42;metalness=.06}
+   else if(/ChestCrystal|StaffCrystal/.test(name)){color=0x55aaff;roughness=.18;metalness=.24;emissive=0x246fff;emissiveIntensity=1.0}
+   else if(/RuneStaff/.test(name)){color=0x46334f;roughness=.38;metalness=.55}
+   else if(/Chestplate|Shoulder|Arm_|Gauntlet|KneeArmor/.test(name)){color=0xb5c7dc;roughness=.3;metalness=.72}
+   else if(/Boot_/.test(name)){color=0x303a55;roughness=.46;metalness=.38}
+   else if(/Leg_/.test(name)){color=0x35425f;roughness=.48;metalness=.35}
+   else if(name==='Torso'){color=0x302347;roughness=.66;metalness=.12}
+   node.material=new T.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity,flatShading:false});
+  }
+ });
  function createCompoundPivot(nodeNames,origin,label){
   const pivot=new T.Group();pivot.position.set(origin[0],origin[1],origin[2]);pivot.name='Animated_'+label;
   let attached=0;
   for(const nodeName of nodeNames){
    const mesh=importedHero.getObjectByName(nodeName);
-   if(!mesh||!mesh.isMesh)continue;
+   if(!mesh||!mesh.isMesh||mesh.isSkinnedMesh)continue;
    const parent=mesh.parent;
    parent.remove(mesh);
    mesh.geometry=mesh.geometry.clone();
@@ -214,10 +232,9 @@ gltfLoader.load('assets/ether_hero.glb',gltf=>{
   importedHero.add(pivot);return pivot;
  }
  heroMixer=new T.AnimationMixer(importedHero);
- const clips=gltf.animations||[];
  for(const clip of clips)heroClipActions[clip.name.toLowerCase()]=heroMixer.clipAction(clip);
- if(!clips.length){
-  // Legacy split-mesh model fallback. Skinned GLB models must keep their skeleton intact.
+ if(!importedHeroIsSkinned||!clips.length){
+  // Legacy split-mesh fallback only. Never split a skinned mesh out of its skeleton.
   importedHeroParts.leftArm=createCompoundPivot(['Shoulder_-1','Arm_-1','Gauntlet_-1'],[-.82,2.58,0],'LeftArm');
   importedHeroParts.rightArm=createCompoundPivot(['Shoulder_1','Arm_1','Gauntlet_1'],[.82,2.58,0],'RightArm');
   importedHeroParts.leftLeg=createCompoundPivot(['Leg_-1','KneeArmor_-1','Boot_-1'],[-.38,1.48,0],'LeftLeg');
@@ -303,9 +320,15 @@ function applyImportedHeroPath(){
  const cloakNode=importedHero.getObjectByName('Indigo_Cloak');
  if(cloakNode&&cloakNode.material){cloakNode.material.color.set(0x54259a);cloakNode.material.emissive.set(0x16072e);cloakNode.material.emissiveIntensity=.22}
  if(path){
+  const tint=pathColors[path]||0x55aaff;
+  const skinned=importedHero.getObjectByProperty('isSkinnedMesh',true);
+  if(skinned){
+   const mats=Array.isArray(skinned.material)?skinned.material:[skinned.material];
+   for(const material of mats)if(material&&material.name==='Violet Ether Crystal'){material.color.set(tint);if(material.emissive)material.emissive.set(tint);material.emissiveIntensity=.9}
+  }
   const chest=importedHero.getObjectByName('ChestCrystal');
-  if(chest&&chest.material){chest.material.color.set(pathColors[path]||0x8b7cff);chest.material.emissive=new T.Color(pathColors[path]||0x8b7cff);chest.material.emissiveIntensity=.65}
-  importedAura.color.set(pathColors[path]||0x8b7cff);
+  if(chest&&chest.material){chest.material.color.set(tint);chest.material.emissive=new T.Color(tint);chest.material.emissiveIntensity=.65}
+  importedAura.color.set(tint);
  }
 }
 function hud(){$('energyText').textContent='✦ '+Math.round(energy)+' / 100';$('energyBar').style.width=energy+'%';$('pathText').textContent=path||'لم يُختَر بعد';$('seedText').textContent='بذرة المصير: '+(seed||'—');$('questProgress').textContent='الشظايا: '+collected+' / 3 • الوجهة: '+R[target].name;$('questText').textContent=questDone?'اكتملت المهمة! مكافأة +25 طاقة':'اجمع 3 شظايا ثم اذهب إلى '+R[target].name+'.'}
@@ -366,7 +389,7 @@ if(spellFx){spellFx.t+=dt;spellFx.m.scale.setScalar(1+spellFx.t*15);spellFx.m.ma
 let nearest=R[0],dist=Infinity;R.forEach(r=>{const d=Math.hypot(r.x-hero.position.x,r.z-hero.position.z);if(d<dist){dist=d;nearest=r}});$('regionText').textContent=nearest.name;$('message').textContent=dist<120?nearest.story:'اتبع الطرق القديمة بين الأقاليم السبعة.';
 if(started&&!questDone&&collected>=3&&dist<75&&nearest.id===target){questDone=true;energy=Math.min(100,energy+25);$('message').textContent='✦ اكتملت مهمتك الشخصية! +25 طاقة';hud();save()}
 const camDist=rideOn?15:11.5,camX=Math.sin(cameraYaw)*camDist,camZ=Math.cos(cameraYaw)*camDist;camera.position.lerp(new T.Vector3(hero.position.x+camX,hero.position.y+5.5+cameraPitch*4,hero.position.z+camZ),isMobile?.14:.095);camera.lookAt(hero.position.x,hero.position.y+1.75,hero.position.z);drawMini();if(waterMat.userData.shader)waterMat.userData.shader.uniforms.uEtherTime.value=t;renderer.render(scene,camera)}
-window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get windStrength(){return windStrength},get cloakTint(){const c=importedHero?.getObjectByName('Indigo_Cloak')?.material?.color;return c?c.getHex():0},get waterSegments(){return waterGeometry.parameters.widthSegments},get limbAssemblyCounts(){return [importedHeroParts.leftArm?.children.length||0,importedHeroParts.rightArm?.children.length||0,importedHeroParts.leftLeg?.children.length||0,importedHeroParts.rightLeg?.children.length||0]},get heroRigReady(){return !!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
+window.__ETHER_DEBUG={get playerPosition(){return hero.position.toArray()},get heroAssetLoaded(){return window.__ETHER_HERO_LOADED===true},get worldAssetLoaded(){return window.__ETHER_WORLD_LOADED===true},get mobileProfile(){return isMobile},get renderPixelRatio(){return renderer.getPixelRatio()},get sprinting(){return sprintOn},get jumpHeight(){return hero.position.y},get maxRenderFps(){return 60},get moveSpeed(){return currentSpeed},get stickAxis(){return [stickAxis.x,stickAxis.y]},get keyboardUp(){return !!keys.up},get cameraYaw(){return cameraYaw},get inWater(){return playerInWater},get windStrength(){return windStrength},get waterSegments(){return waterGeometry.parameters.widthSegments},get heroIsSkinned(){return importedHeroIsSkinned},get heroScale(){return importedHero?importedHero.scale.x:0},get heroJointCount(){const m=importedHero?.getObjectByProperty('isSkinnedMesh',true);return m?.skeleton?.bones?.length||0},get heroAnimationClips(){return Object.keys(heroClipActions)},get heroRigReady(){return importedHeroIsSkinned?['idle','walk','run','jump','swim','cast'].every(n=>!!heroClipActions[n]):!!(importedHeroParts.leftArm&&importedHeroParts.rightArm&&importedHeroParts.leftLeg&&importedHeroParts.rightLeg)}};
 hero.position.set(0,0,0);frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{const old=JSON.parse(localStorage.getItem('ether-v2')||'null');if(old&&old.path)$('startNote').textContent='وجدنا مصيرًا محفوظًا: '+old.path+' — اختر المسار نفسه للمتابعة من آخر موقع.'}catch(e){}
 })();

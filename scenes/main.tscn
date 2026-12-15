@@ -51,8 +51,8 @@ shape = SubResource("Capsule_player")
 
 [node name="HeroModel" parent="Player" instance=ExtResource("5_hero_model")]
 visible = true
-position = Vector3(0, 0, 0)
-scale = Vector3(0.72, 0.72, 0.72)
+position = Vector3(0, 0.11, 0)
+scale = Vector3(0.48, 0.48, 0.48)
 
 [node name="CameraPivot" type="Node3D" parent="Player"]
 position = Vector3(0, 2.15, 0)

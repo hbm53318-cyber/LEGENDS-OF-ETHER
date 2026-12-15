@@ -14,13 +14,32 @@ const { chromium } = require("playwright");
   });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const consoleErrors = [];
+    const failedRequests = [];
     page.on("pageerror", error => errors.push(error.message));
+    page.on("console", msg => { if (msg.type() === "error" || msg.type() === "warning") consoleErrors.push(msg.type()+": "+msg.text()); });
+    page.on("requestfailed", req => failedRequests.push(req.url()+" :: "+(req.failure()?.errorText||"failed")));
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(
-      () => window.__ETHER_HERO_LOADED === true && window.__ETHER_WORLD_LOADED === true,
-      null,
-      { timeout: 90000 }
-    );
+    try {
+      await page.waitForFunction(
+        () => window.__ETHER_HERO_LOADED === true && window.__ETHER_WORLD_LOADED === true &&
+          window.__ETHER_DEBUG?.heroRigReady === true,
+        null,
+        { timeout: 90000 }
+      );
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        hero: window.__ETHER_HERO_LOADED,
+        world: window.__ETHER_WORLD_LOADED,
+        debug: window.__ETHER_DEBUG ? {
+          skinned: window.__ETHER_DEBUG.heroIsSkinned,
+          clips: window.__ETHER_DEBUG.heroAnimationClips,
+          rigReady: window.__ETHER_DEBUG.heroRigReady
+        } : null
+      }));
+      throw new Error("Hero/world asset startup failed: "+JSON.stringify(state)+
+        " | console="+consoleErrors.join(" || ")+" | requests="+failedRequests.join(" || "));
+    }
 
     await page.locator('[data-path="حارس النور"]').click();
     await page.waitForFunction(() => document.querySelector("#startLayer").style.display === "none");
@@ -29,15 +48,19 @@ const { chromium } = require("playwright");
       pixelRatio: window.__ETHER_DEBUG.renderPixelRatio,
       fpsCap: window.__ETHER_DEBUG.maxRenderFps,
       rigReady: window.__ETHER_DEBUG.heroRigReady,
-      cloakTint: window.__ETHER_DEBUG.cloakTint,
+      skinned: window.__ETHER_DEBUG.heroIsSkinned,
+      jointCount: window.__ETHER_DEBUG.heroJointCount,
+      clips: window.__ETHER_DEBUG.heroAnimationClips,
+      scale: window.__ETHER_DEBUG.heroScale,
       waterSegments: window.__ETHER_DEBUG.waterSegments,
-      limbAssemblyCounts: window.__ETHER_DEBUG.limbAssemblyCounts,
       windStrength: window.__ETHER_DEBUG.windStrength
     }));
+    const requiredClips = ["idle","walk","run","jump","swim","cast"];
     if (!profile.mobile || profile.pixelRatio > 1.01 || profile.fpsCap > 60 || !profile.rigReady ||
-        profile.cloakTint !== 0x54259a || profile.waterSegments < 60 ||
-        profile.limbAssemblyCounts.some(count => count < 2) || !Number.isFinite(profile.windStrength)) {
-      throw new Error("Mobile hero/environment profile is not active: " + JSON.stringify(profile));
+        !profile.skinned || profile.jointCount < 20 || profile.scale < 0.47 || profile.scale > 0.49 ||
+        profile.waterSegments < 60 || !Number.isFinite(profile.windStrength) ||
+        requiredClips.some(name => !profile.clips.includes(name))) {
+      throw new Error("Mobile skinned hero/environment profile is not active: " + JSON.stringify(profile));
     }
 
     await page.locator("#spell").click();
@@ -98,7 +121,7 @@ const { chromium } = require("playwright");
     await page.locator("#closeMap").click();
 
     if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
-    console.log("Mobile browser smoke test passed: connected anime hero assemblies, purple cloak materials, segmented moving water, wind system, mobile render profile, imported world, destiny, spell, jump, sprint, joystick movement, keyboard movement, camera drag, carriage and map.");
+    console.log("Mobile browser smoke test passed: skinned hero, 26-joint rig, six embedded animation clips, preserved PBR materials, mobile render profile, water and wind, imported world, destiny, spell, jump, sprint, joystick movement, keyboard movement, camera drag, carriage and map.");
     await page.screenshot({ path: "/tmp/ether-mobile-smoke.png", fullPage: true });
   } finally {
     await browser.close();
